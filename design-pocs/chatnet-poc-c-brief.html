@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat network — C · Brief</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<script src="../js/icons.js"></script>
+<style>
+:root{--font:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+  --bg:#f5f6f8;--side:#fff;--surface:#fff;--surface-2:#f8f9fb;--hover:#f2f4f7;--border:#dfe3ea;--soft:#eaedf2;
+  --text:#0f172a;--text-2:#475569;--text-3:#5b6678;--accent:#4f46e5;--accent-bg:#5b54f0;--accent-soft:#5b54f012;--accent-line:#c7c4fb;
+  --green:#047857;--green-soft:#04785712;--red:#c81e1e;--red-soft:#c81e1e10;--red-line:#f3c3c3;--amber:#a14b08;--amber-soft:#a14b0812;--amber-line:#f1d3b1;--blue:#2563eb;--sh:0 1px 2px #0f172a0a;
+  --c-desk:#4f46e5;--c-staff:#0f766e;--c-hub:#9a3412}
+[data-theme=dark]{--bg:#0b0f17;--side:#0d121c;--surface:#111723;--surface-2:#151c2a;--hover:#1a2232;--border:#2a3346;--soft:#1f2737;
+  --text:#e7ebf2;--text-2:#a9b3c4;--text-3:#8f9ab0;--accent:#a5a1ff;--accent-bg:#655cf7;--accent-soft:#6d64ff1f;--accent-line:#4b4690;
+  --green:#4ade80;--green-soft:#4ade8014;--red:#f87171;--red-soft:#f8717114;--red-line:#5c2a2a;--amber:#fbbf24;--amber-soft:#fbbf2414;--amber-line:#5a4416;--blue:#93c5fd;--sh:0 1px 2px #0006;
+  --c-desk:#a5a1ff;--c-staff:#5eead4;--c-hub:#fdba74}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3ea;font:14.5px/1.5 var(--font);color:var(--text);padding:24px 0 40px}
+[data-theme=dark] body{background:#05070b}
+.i{width:16px;height:16px;stroke-width:1.8;flex:none}.i.sm{width:14px;height:14px}.i.xs{width:12px;height:12px}
+.bar{width:1440px;margin:0 auto 14px;display:flex;align-items:center;gap:12px;color:#334155;font-size:13.5px}
+[data-theme=dark] .bar{color:#a9b3c4}
+.bar b{font-size:15px}.bar .sp{flex:1}
+.bar button{height:32px;padding:0 12px;border-radius:8px;border:1px solid #c5cbd6;background:#fff;font:500 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#0f172a}
+.frame{width:1440px;height:900px;margin:0 auto;display:grid;grid-template-columns:64px 1fr;background:var(--bg);overflow:hidden;border-radius:10px;box-shadow:0 20px 60px -20px #0f172a55}
+.rail{background:var(--side);border-right:1px solid var(--soft);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.rail .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#6d64ff,#a855f7);margin-bottom:12px}
+.rail b{width:40px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--text-3)}.rail b.on{background:var(--accent-soft);color:var(--accent)}
+.rail hr{width:32px;border:0;border-top:1px solid var(--soft);margin:6px 0}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--soft)}
+.search{width:560px;height:38px;border:1px solid var(--border);border-radius:11px;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--text-3);font-size:14px}
+.sp{flex:1}
+.btn{height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:inline-flex;align-items:center;gap:7px;font:500 13.5px var(--font);color:var(--text);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--accent-bg);border-color:var(--accent-bg);color:#fff}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px;border-radius:7px}
+.btn.ghost{border-color:transparent;background:none;color:var(--text-2)}
+.page{flex:1;overflow:auto;padding:16px 28px 28px}
+.crumb{font-size:12.5px;color:var(--text-3);margin-bottom:4px}
+.ch{display:flex;align-items:center;gap:12px}
+.ch h1{margin:0;font-size:21px;letter-spacing:-.015em}
+.ch .sp{flex:1}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--soft);margin:10px 0 12px}
+.tabs span{padding:8px 10px;font-weight:500;color:var(--text-2);font-size:13.5px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--text);border-color:var(--text)}
+.tabs em{font-style:normal;font:500 11px var(--mono);color:var(--text-3);margin-left:4px}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--soft);border-radius:10px;background:var(--surface);margin-bottom:16px}
+.seg span{height:30px;padding:0 11px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2)}
+.seg span.on{background:var(--accent-soft);color:var(--accent);font-weight:560}
+.card{background:var(--surface);border:1px solid var(--soft);border-radius:12px;box-shadow:var(--sh)}
+.card>header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--soft)}
+.card>header h3{margin:0;font-size:14px;font-weight:620}
+.card>header .note{color:var(--text-3);font-size:12.5px}
+.mono{font-family:var(--mono);font-size:.92em}
+.t3{color:var(--text-3)}.t2{color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--border);font-size:12px;color:var(--text-2);background:var(--surface);white-space:nowrap}
+.chip.amber{border-color:var(--amber-line);background:var(--amber-soft);color:var(--amber)}
+.chip.red{border-color:var(--red-line);background:var(--red-soft);color:var(--red)}
+.chip.acc{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.ioc{font-family:var(--mono);font-size:.9em;background:var(--amber-soft);color:var(--text);border-bottom:1px solid var(--amber-line);padding:0 2px;border-radius:3px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.d-desk{background:var(--c-desk)}.d-staff{background:var(--c-staff)}.d-hub{background:var(--c-hub)}
+
+.c-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.doc{padding:24px 32px 28px}
+.doc h2{margin:0;font-size:20px;letter-spacing:-.015em}
+.doc .sub{margin:4px 0 0;color:var(--text-3);font-size:13px}
+.doc h3{margin:28px 0 10px;font-size:15px;display:flex;align-items:baseline;gap:10px}
+.doc h3 small{font-weight:400;color:var(--text-3);font-size:12.5px}
+.blf{margin:16px 0 0;padding:0;list-style:none;counter-reset:k;display:flex;flex-direction:column;gap:12px}
+.blf li{counter-increment:k;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;font-size:14.5px;line-height:1.55}
+.blf li::before{content:counter(k);width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:600 12px var(--mono);margin-top:1px}
+.blf .ev{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text-3)}
+.blf .ev a{color:var(--accent);text-decoration:none;font-weight:500}
+.str{font:600 11px var(--font);letter-spacing:.03em;padding:0 6px;border-radius:5px;line-height:18px;border:1px solid}
+.str.hi{color:var(--green);border-color:#04785740;background:var(--green-soft)}
+.str.md{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft)}
+table.ww{width:100%;border-collapse:collapse;font-size:13.5px}
+.ww th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--soft)}
+.ww td{padding:9px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+.ww tr.gh td{padding:14px 10px 6px;font-size:12px;font-weight:600;color:var(--text-2);border-bottom:0}
+.ww td b{font-weight:600}
+.ww td small{display:block;color:var(--text-3);font-size:11.5px}
+.ww td .chip{height:20px;font-size:11px;padding:0 6px;margin:2px 4px 0 0}
+.ww td.wh{white-space:nowrap}
+.spread{border:1px solid var(--soft);border-radius:12px;padding:14px 16px 12px;background:var(--surface-2)}
+.spread .q{font-size:14px;line-height:1.5;margin-bottom:14px}
+.axis{position:relative;height:118px;margin:0 8px}
+.axis .ln{position:absolute;left:12%;right:12%;top:34px;border-top:2px solid var(--border)}
+.pt{position:absolute;top:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:150px;text-align:center}
+.pt i{width:16px;height:16px;border-radius:50%;border:3px solid var(--surface-2);box-shadow:0 0 0 2px currentColor;background:currentColor}
+.pt b{font-size:12.5px;margin-top:8px;color:var(--text)}
+.pt small{font-size:11.5px;color:var(--text-3);line-height:1.35}
+.pt em{position:absolute;top:-22px;font:500 11.5px var(--mono);font-style:normal;color:var(--text-2)}
+.pt.up{top:26px}
+.spread .foot{font-size:12.5px;color:var(--text-2);border-top:1px solid var(--soft);padding-top:10px}
+table.ioc-t{width:100%;border-collapse:collapse;font-size:13px}
+.ioc-t td{padding:8px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
+.ioc-t td:first-child{white-space:nowrap}
+.ioc-t td.q{color:var(--text-2);font-size:12.5px;line-height:1.45}
+.ioc-t td .btn{height:26px;font-size:12px}
+.ioc-t td .ok{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--green)}
+.kt{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--soft);display:flex;flex-direction:column;gap:12px}
+.kt li{position:relative;font-size:13.5px;line-height:1.5}
+.kt li::before{content:'';position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--text-3)}
+.kt li small{display:block;color:var(--text-3);font-size:12px}
+.kt li blockquote{margin:3px 0 0;padding:0;font-size:14px;color:var(--text)}
+.lim{margin-top:26px;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:12.5px;color:var(--text-2);line-height:1.55}
+.rs{position:sticky;top:0;display:flex;flex-direction:column;gap:12px}
+.rs .card>div{padding:12px 14px}
+.rs h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);font-weight:600}
+.src{display:flex;flex-direction:column;gap:8px}
+.src div{display:grid;grid-template-columns:auto 1fr auto;gap:0 8px;align-items:center;font-size:13px}
+.src small{grid-column:2/-1;color:var(--text-3);font-size:11.5px}
+.src em{font:500 12px var(--mono);font-style:normal;color:var(--text-3)}
+.toc{display:flex;flex-direction:column;gap:2px}
+.toc a{font-size:13px;color:var(--text-2);text-decoration:none;padding:4px 6px;border-radius:6px}
+.toc a:hover{background:var(--hover);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="bar"><b>C · Brief</b><span>Start from the meaning: a short written brief — three findings with how sure they are, who’s who, one spread drawn out, and what they name. Built by rules from the exports.</span><span class="sp"></span><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Light / dark</button></div>
+<div class="frame">
+  <nav class="rail"><span class="logo"></span><b id="r1"></b><b id="r2"></b><b class="on" id="r3"></b><b id="r4"></b><hr><b id="r5"></b><b id="r6"></b></nav>
+  <div class="main">
+    <div class="top"><div class="search" id="srch"></div><span class="sp"></span><span class="btn pri" id="cap"></span></div>
+    <div class="page">
+      <div class="crumb">Cases › Op Lantern</div>
+      <div class="ch"><h1>Op Lantern — invoice LNK intrusion</h1><span class="sp"></span><span class="btn sm" id="edit"></span></div>
+      <div class="tabs"><span>Board</span><span>Overview</span><span>Vault<em>37</em></span><span>Entities<em>281</em></span><span>Timeline<em>174</em></span><span>Places</span><span>Media<em>7</em></span><span class="on">Infrastructure</span><span>Analysis<em>3</em></span><span>Story</span><span>Report</span></div>
+      <div class="seg" id="seg"></div>
+      <div id="app"><div class="c-grid"><article class="card doc" id="doc"></article><aside class="rs" id="rs"></aside></div></div>
+    </div>
+  </div>
+</div>
+<script>
+
+const MSGS = [{"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Group for the desk. Channel goes live tomorrow morning, portal is ready on the usual box.", "fwd": null, "ts": "2026-03-01 18:02"}, {"c": "staff", "a": "lamp", "n": "n1ghtlamp", "text": "portal is on 198.51.100.23 same as before, update-lamp.test still points there too, dont worry about it", "fwd": null, "ts": "2026-03-01 18:10"}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Move it before the week is out. I do not want the two things on one address.", "fwd": null, "ts": "2026-03-01 18:12"}, {"c": "desk", "a": "desk", "text": "Harbourline customers: orders cancelled after the warehouse move are being refunded. Open harbour-line-portal.test/refund with your order number to claim.", "ts": "2026-03-02 07:05", "g": 1}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Harbourline customers: orders cancelled after the warehouse move are being refunded. Open harbour-line-portal.test/refund with your order number to claim.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-02 07:06", "g": 1}, {"c": "hub", "a": "sailnut", "text": "anyone else had their Harbourline order cancelled? no reply from the shop for 3 weeks", "ts": "2026-03-02 07:20"}, {"c": "hub", "a": "support", "text": "Harbourline customers: orders cancelled after the warehouse move are being refunded. Open harbour-line-portal.test/refund with your order number to claim.", "ts": "2026-03-02 07:31", "g": 1}, {"c": "hub", "a": "quickfix", "text": "Harbourline customers: orders cancelled after the warehouse move are being refunded. Open harbour-line-portal.test/refund with your order number to claim.", "ts": "2026-03-02 07:34", "g": 1}, {"c": "hub", "a": "marta", "text": "is that link real? the shop site never mentioned a refund portal", "ts": "2026-03-02 08:02"}, {"c": "hub", "a": "quickfix", "text": "it is real, I got mine yesterday, took 10 minutes", "ts": "2026-03-02 08:05"}, {"c": "staff", "a": "mira", "n": "Mira S", "text": "First three claims in. All three paid the fee. Which wallet do I give for BTC?", "fwd": null, "ts": "2026-03-02 09:30"}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "BTC to bc1qqk6ykfsk8wy3rkddzq2m3pm00wnhyha9wegr4q only. USDT on TRON to TbVnG8JkHyEKx3SkTqvSrJEE7M4YhtPSD2. Nothing else.", "fwd": null, "ts": "2026-03-02 09:34"}, {"c": "desk", "a": "desk", "text": "Refunds are paid within 24 hours once your card is verified. Support never asks for your password, only the confirmation code.", "ts": "2026-03-02 15:40", "g": 2}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Refunds are paid within 24 hours once your card is verified. Support never asks for your password, only the confirmation code.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-02 15:41", "g": 2}, {"c": "desk", "a": "desk", "text": "Queue is long today. If the portal is slow, write to @harbourline_support on Reddit or to j.harbour@proton.me and we process it by hand.", "ts": "2026-03-03 07:10"}, {"c": "staff", "a": "mira", "n": "Mira S", "text": "Someone asked who owns the company. I said Harbourline Deals B.V., Rotterdam, like the site says.", "fwd": null, "ts": "2026-03-03 08:15"}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Good. Never say Tallinn. The office stays out of everything.", "fwd": null, "ts": "2026-03-03 08:20"}, {"c": "desk", "a": "desk", "text": "New refund link for orders 4400 to 4800: harbour-line-portal.test/r/4400. The old link stops working tonight.", "ts": "2026-03-04 06:55", "g": 3}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "New refund link for orders 4400 to 4800: harbour-line-portal.test/r/4400. The old link stops working tonight.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-04 06:56", "g": 3}, {"c": "hub", "a": "support", "text": "New refund link for orders 4400 to 4800: harbour-line-portal.test/r/4400. The old link stops working tonight.", "ts": "2026-03-04 07:01", "g": 3}, {"c": "hub", "a": "quickfix", "text": "New refund link for orders 4400 to 4800: harbour-line-portal.test/r/4400. The old link stops working tonight.", "ts": "2026-03-04 07:03", "g": 3}, {"c": "staff", "a": "lamp", "n": "n1ghtlamp", "text": "new batch of numbers from the shop database is in the drive, 1900 rows", "fwd": null, "ts": "2026-03-04 12:40"}, {"c": "desk", "a": "desk", "text": "A small processing fee is taken in crypto for international refunds. Pay only to the address shown in the portal.", "ts": "2026-03-05 08:20", "g": 4}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "A small processing fee is taken in crypto for international refunds. Pay only to the address shown in the portal.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-05 08:21", "g": 4}, {"c": "staff", "a": "mira", "n": "Mira S", "text": "Fee payments today: 14 BTC, 9 USDT. Sending the list tonight.", "fwd": null, "ts": "2026-03-05 10:05"}, {"c": "hub", "a": "marta", "text": "they asked me for a fee in bitcoin before paying the refund. reporting this to the bank", "ts": "2026-03-05 12:44"}, {"c": "hub", "a": "support", "text": "Please send us a direct message, we will look at your case personally.", "ts": "2026-03-05 12:50"}, {"c": "desk", "a": "desk", "text": "Thank you for your patience. 312 refunds paid this week. Claim yours before Friday: harbour-line-portal.test/refund", "ts": "2026-03-06 07:00", "g": 5}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Thank you for your patience. 312 refunds paid this week. Claim yours before Friday: harbour-line-portal.test/refund", "fwd": "Harbourline Refund Desk", "ts": "2026-03-06 07:01", "g": 5}, {"c": "staff", "a": "lamp", "n": "lamp", "text": "changed my name here, the old one is on too many forums now", "fwd": null, "ts": "2026-03-07 19:30"}, {"c": "desk", "a": "desk", "text": "Weekend team is on. Write to us with your order number and the last four digits of your card.", "ts": "2026-03-08 09:30", "g": 6}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Weekend team is on. Write to us with your order number and the last four digits of your card.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-08 09:31", "g": 6}, {"c": "staff", "a": "mira", "n": "Mira S", "text": "Photo of the new desk by the pier, the view is nice at least", "fwd": null, "ts": "2026-03-08 16:45"}, {"c": "desk", "a": "desk", "text": "Portal moved to a faster server today. If the page does not open, clear your browser and try again.", "ts": "2026-03-10 07:15", "g": 7}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Portal moved to a faster server today. If the page does not open, clear your browser and try again.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-10 07:16", "g": 7}, {"c": "staff", "a": "lamp", "n": "lamp", "text": "moved the portal off the old box as you asked. dns will catch up in a day", "fwd": null, "ts": "2026-03-10 07:30"}, {"c": "staff", "a": "mira", "n": "Mira S", "text": "Payouts channel for the team: t.me/harbour_payouts", "fwd": null, "ts": "2026-03-10 11:02"}, {"c": "desk", "a": "desk", "text": "Last week to claim refunds for cancelled orders. After 20 March unclaimed refunds go back to the bank.", "ts": "2026-03-12 07:05", "g": 8}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "Last week to claim refunds for cancelled orders. After 20 March unclaimed refunds go back to the bank.", "fwd": "Harbourline Refund Desk", "ts": "2026-03-12 07:06", "g": 8}, {"c": "staff", "a": "dmitri", "n": "Dmitri K", "text": "After the 20th we close the desk, wipe the group and start the next shop.", "fwd": null, "ts": "2026-03-12 21:10"}];
+const CHATS = {
+  desk:{name:'Harbourline Refund Desk', app:'Telegram', kind:'public channel', short:'Refund Desk'},
+  staff:{name:'HL desk staff', app:'Telegram', kind:'private group', short:'Staff group'},
+  hub:{name:'Deals Hub #refunds', app:'Discord', kind:'public server channel', short:'Deals Hub'}};
+const PEOPLE = {
+  desk:{name:'Harbourline Refund Desk', app:'Telegram', id:'channel 1777000001', chan:true},
+  dmitri:{name:'Dmitri K', app:'Telegram', id:'101'},
+  lamp:{name:'lamp', app:'Telegram', id:'303', was:'n1ghtlamp', renamed:'7 Mar'},
+  mira:{name:'Mira S', app:'Telegram', id:'404'},
+  support:{name:'Harbourline Support', app:'Discord', id:'1475794383667200001', made:'24 Feb 2026', gap:'6 days'},
+  quickfix:{name:'quickfix', app:'Discord', id:'1476341740339200002', made:'25 Feb 2026', gap:'4 days'},
+  marta:{name:'Marta', app:'Discord', id:'643374356889600004', made:'Nov 2019'},
+  sailnut:{name:'sailnut', app:'Discord', id:'849255963033600003', made:'Jun 2021'}};
+const I = (n, c='') => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${LUCIDE[n]||''}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* what the app already picks out of text: addresses, domains, wallets, mail, handles, places */
+const IOC = /(\b\d{1,3}(?:\.\d{1,3}){3}\b|\bbc1[a-z0-9]{20,60}\b|\bT[1-9A-HJ-NP-Za-km-z]{33}\b|[\w.+-]+@[\w-]+\.[\w.]+|t\.me\/\w+|@\w{4,}|\b[\w-]+(?:\.[\w-]+)*\.test(?:\/[\w\/]*)?|\bTallinn\b|Harbourline Deals B\.V\., Rotterdam)/g;
+const iocs = t => [...String(t).matchAll(IOC)].map(m => m[0]);
+const hl = t => esc(t).replace(IOC, m => `<span class="ioc">${m}</span>`);
+const hm = ts => ts.slice(11);
+const dayOf = ts => new Date(ts.slice(0,10) + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'});
+const mins = (a, b) => Math.round((Date.parse(b.replace(' ', 'T') + 'Z') - Date.parse(a.replace(' ', 'T') + 'Z')) / 60000);
+const nameAt = m => m.a === 'lamp' && m.ts < '2026-03-07' ? 'n1ghtlamp' : PEOPLE[m.a].name;
+
+document.getElementById('r1').innerHTML = I('layout-grid'); document.getElementById('r2').innerHTML = I('sun'); document.getElementById('r3').innerHTML = I('folder-open');
+document.getElementById('r4').innerHTML = I('network'); document.getElementById('r5').innerHTML = I('wrench'); document.getElementById('r6').innerHTML = I('settings');
+document.getElementById('srch').innerHTML = I('search') + 'Search everything — cases, evidence, IOCs, tools, notes…';
+document.getElementById('cap').innerHTML = I('plus','sm') + 'Capture'; document.getElementById('edit').innerHTML = I('pencil','sm') + 'Edit';
+document.getElementById('seg').innerHTML = [['network','Domains & addresses'],['bitcoin','Money'],['history','Accounts'],['clock-3','Active hours'],['message-square','Chat network']].map(([i, l], k) => `<span class="${k === 4 ? 'on' : ''}">${I(i,'sm')}${l}</span>`).join('');
+
+const G = {}; MSGS.forEach(m => { if(m.g) (G[m.g] = G[m.g] || []).push(m); });
+const P = a => `<b>${esc(PEOPLE[a].name)}</b>`;
+const WHO = [
+  ['Inside the private group', [
+    ['desk', '<span class="dot d-desk"></span> Refund Desk', 'Posts the refund offer to the public', '9 posts, all forwarded into the staff group within 1 min', ['channel']],
+    ['dmitri', '<span class="dot d-staff"></span> Staff group', 'Forwards the channel; gives the wallets and the orders', '8 of 8 channel posts forwarded · names 2 wallets · “Never say Tallinn”', []],
+    ['lamp', '<span class="dot d-staff"></span> Staff group', 'Runs the server the portal is on', 'names 198.51.100.23; moves the portal on 10 Mar', ['renamed n1ghtlamp → lamp']],
+    ['mira', '<span class="dot d-staff"></span> Staff group', 'Takes the fees', 'reports fees paid; shares a payouts channel', []]]],
+  ['Repeating the channel in public', [
+    ['support', '<span class="dot d-hub"></span> Deals Hub', 'Pastes the channel’s posts; answers a complaint', '2 posts pasted, word for word, 5–26 min after the channel', ['new account · 6 days']],
+    ['quickfix', '<span class="dot d-hub"></span> Deals Hub', 'Pastes the same posts; vouches for the link', '2 posts pasted 2–3 min after Harbourline Support', ['new account · 4 days']]]],
+  ['Others in the chats', [
+    ['marta', '<span class="dot d-hub"></span> Deals Hub', 'Asks if the link is real; reports a fee to her bank', 'no link to any other account · account from 2019', []],
+    ['sailnut', '<span class="dot d-hub"></span> Deals Hub', 'Asks about a cancelled order', 'no link to any other account · account from 2021', []]]]];
+const SAID = [['198.51.100.23','address','lamp','2026-03-01 18:10'],['update-lamp.test','domain','lamp','2026-03-01 18:10'],['harbour-line-portal.test','domain','desk','2026-03-02 07:05'],
+  ['bc1qqk6ykfsk8wy3rkddzq2m3pm00wnhyha9wegr4q','Bitcoin wallet','dmitri','2026-03-02 09:34'],['TbVnG8JkHyEKx3SkTqvSrJEE7M4YhtPSD2','TRON wallet','dmitri','2026-03-02 09:34'],
+  ['j.harbour@proton.me','email','desk','2026-03-03 07:10'],['@harbourline_support','handle','desk','2026-03-03 07:10'],['Tallinn','place','dmitri','2026-03-03 08:20'],['t.me/harbour_payouts','Telegram link','mira','2026-03-10 11:02']];
+const INCASE = new Set(['198.51.100.23','harbour-line-portal.test','update-lamp.test']);
+const KEY = ['2026-03-01 18:02','2026-03-01 18:10','2026-03-03 08:20','2026-03-07 19:30','2026-03-10 07:30','2026-03-12 21:10'];
+function spread(){
+  const L = G[3], t0 = Date.parse(L[0].ts.replace(' ','T') + 'Z'), span = 10, x = m => 12 + 76 * L.indexOf(m) / (L.length - 1);
+  return `<div class="spread"><div class="q">“${hl(L[0].text)}”</div><div class="axis"><div class="ln"></div>
+    ${L.map((m, i) => `<div class="pt" style="left:${x(m)}%;color:var(--c-${m.c})"><em>${i ? '+' + mins(L[0].ts, m.ts) + ' min' : hm(m.ts) + ' UTC'}</em><i></i><b>${esc(PEOPLE[m.a].name)}</b><small>${esc(CHATS[m.c].short)} · ${i === 0 ? 'original' : m.fwd ? 'forwarded' : 'pasted'}</small></div>`).join('')}</div>
+    <div class="foot">4 March. The same path for the post of 2 March (29 minutes end to end). The other 6 channel posts went only into the staff group, each a minute later.</div></div>`;
+}
+function draw(){
+  document.getElementById('doc').innerHTML = `<h2>What the three chats show</h2><p class="sub">Read from 3 chat exports — 40 messages, 1–12 March 2026, 8 accounts. Every statement links to the messages behind it.</p>
+    <h3 id="s1">In short</h3><ol class="blf">
+      <li><span>The public channel ${P('desk')} and the private group <b>HL desk staff</b> are run by the same people: every channel post appears in the staff group a minute later, forwarded by ${P('dmitri')}.</span><span class="ev"><span class="str hi">STRONG</span> 8 of 8 posts · each within 1 min · <a href="#">the 8 forwards</a></span></li>
+      <li><span>Two Discord accounts made days before the campaign, ${P('support')} and ${P('quickfix')}, paste the channel’s posts into <b>Deals Hub</b> word for word, minutes apart — they act together.</span><span class="ev"><span class="str md">MODERATE</span> 2 posts · made 4 and 6 days before posting · <a href="#">the copies</a></span></li>
+      <li><span>The staff group names the server, the wallets and a place, and plans to stop on 20 March: “close the desk, wipe the group and start the next shop”.</span><span class="ev"><span class="str hi">STRONG</span> their own words · <a href="#s4">9 things named</a></span></li></ol>
+    <h3 id="s2">Who’s who <small>grouped by what they do in these chats — not who they are</small></h3>
+    <table class="ww"><thead><tr><th>Account</th><th>Where</th><th>What they do here</th><th>Seen</th></tr></thead><tbody>
+      ${WHO.map(([g, R]) => `<tr class="gh"><td colspan="4">${g}</td></tr>` + R.map(([a, where, does, seen, sg]) => `<tr><td class="wh"><b>${esc(PEOPLE[a].name)}</b><small>${PEOPLE[a].app} · ${PEOPLE[a].chan ? 'channel' : 'ID ' + PEOPLE[a].id.slice(0, 8) + (PEOPLE[a].id.length > 8 ? '…' : '')}</small>${sg.map(x => `<span class="chip${/new/.test(x) ? ' amber' : ''}">${x}</span>`).join('')}</td><td class="wh">${where}</td><td>${does}</td><td class="t2" style="font-size:12.5px">${seen}</td></tr>`).join('')).join('')}</tbody></table>
+    <h3 id="s3">How a post spread <small>the widest one</small></h3>${spread()}
+    <h3 id="s4">What they name <small>in their own messages — 3 already in the case</small></h3>
+    <table class="ioc-t"><tbody>${SAID.map(([v, k, a, ts]) => { const m = MSGS.find(x => x.ts === ts && x.a === a); return `<tr><td><span class="ioc">${esc(v)}</span><small class="t3" style="display:block;font-size:11.5px;margin-top:2px">${k}</small></td><td class="q">“${esc(m.text.length > 120 ? m.text.slice(0, 118) + '…' : m.text)}”<br><span class="t3">${esc(nameAt(m))} · ${dayOf(ts)} ${hm(ts)}</span></td><td style="text-align:right">${INCASE.has(v) ? `<span class="ok">${I('check','xs')}In the case</span>` : `<button class="btn sm">${I('plus','xs')}Add</button>`}</td></tr>`; }).join('')}</tbody></table>
+    <h3 id="s5">In their own words <small>the staff group, in order</small></h3>
+    <ol class="kt">${KEY.map(ts => { const m = MSGS.find(x => x.ts === ts); return `<li><small>${dayOf(ts)} ${hm(ts)} · ${esc(nameAt(m))}</small><blockquote>${hl(m.text)}</blockquote></li>`; }).join('')}</ol>
+    <div class="lim"><b>How this was read.</b> Roles come from behaviour in these exports — who forwards, who pastes, who names what — and are leads, not identification. A forward is recorded by the app; “pasted” means the same words with no forward. Account dates come from the Discord IDs themselves. Nothing was looked up online.</div>`;
+  document.getElementById('rs').innerHTML = `<div class="card"><div><h4>Read from</h4><div class="src">${Object.entries(CHATS).map(([c, x]) => `<div><span class="dot d-${c}"></span><b style="font-weight:560">${esc(x.name)}</b><em>${MSGS.filter(m => m.c === c).length}</em><small>${x.app} ${x.kind}</small></div>`).join('')}</div>
+      <button class="btn sm" style="margin-top:12px;width:100%;justify-content:center">${I('message-square','xs')}Read the messages</button></div></div>
+    <div class="card"><div><h4>On this page</h4><nav class="toc"><a href="#s1">In short</a><a href="#s2">Who’s who</a><a href="#s3">How a post spread</a><a href="#s4">What they name</a><a href="#s5">In their own words</a></nav></div></div>
+    <div class="card"><div><h4>Use it</h4><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm">${I('file-text','xs')}Add to the report</button><button class="btn sm">${I('plus','xs')}Add the 6 new names to the case</button></div></div></div>`;
+}
+draw();
+
+</script>
+</body>
+</html>

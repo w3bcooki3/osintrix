@@ -70,28 +70,24 @@ test('chats & forwards: sources across chats and cases, a push within minutes an
     DB.active = 'c-lantern'; await attachFiles([new File([a], 'eu.json', { type: 'application/json' }), new File([b], 'us.json', { type: 'application/json' }), new File([c], 'reviews.json', { type: 'application/json' })]); }, [A, B, C, D]);
   await page.evaluate(() => { UI.ivView = 'chats'; go(caseHash('c-lantern', 'infra')); });
   const V = page.locator('.cn');
-  await expect(V.locator('.cn-k')).toContainText('3 chats');
-  // what stands out, in plain sentences: the push's path, the pasting accounts, the shared sources
-  const F = V.locator('.cn-fl');
-  await expect(F).toContainText('A post took the same path: Lamp Buyers EU → Lamp Buyers US (+3 min) → Lamp Reviews (+7 min), forwarded from Lamp Market News.');
-  await expect(F).toContainText('acc_one, acc_two and acc_three posted the same words, typed or pasted rather than forwarded.');
-  await expect(F).toContainText('Lamp Market News also feeds chats in Customer portal');
-  await expect(F).toContainText('Lamp Buyers EU, Lamp Buyers US and Lamp Reviews draw on the same sources (Lamp Market News, Drop Alerts)');
-  // how it travelled: the words themselves, who posted each copy, when, and how
-  const R = V.locator('#cnRoutes .cn-r').first();
-  await expect(R.locator('summary')).toContainText('Lamp Buyers EU→ +3 minLamp Buyers US→ +7 minLamp Reviews');
-  await expect(R.locator('.cn-q')).toHaveText(PUSH);
-  await expect(R.locator('.cn-hits')).toContainText('Lamp Market News in Lamp Buyers US · +3 min · forwarded from Lamp Market News');
-  const P = V.locator('#cnRoutes .cn-r', { hasText: 'acc_three' });
-  await expect(P.locator('.cn-q')).toHaveText(PASTE); await expect(P.locator('.cn-hits')).toContainText('acc_two in Lamp Buyers EU · +1 min · pasted, not forwarded');
-  // accounts: the pasting ones carry the signal; sources: News reached all three chats
-  await expect(V.locator('#cnAccs tr', { hasText: 'acc_one' })).toContainText('same words as 2 others');
-  await expect(V.locator('#cnAccs tr', { hasText: 'Lamp Market News' })).toContainText('first with 1 shared post');
-  const news = V.locator('#cnSrc tr', { hasText: 'Lamp Market News' });
-  await expect(news.locator('td').nth(2)).toContainText('Lamp Buyers EU'); await expect(news.locator('td').nth(2)).toContainText('Lamp Reviews'); await expect(news).toContainText('also in Customer portal');
-  // a finding leads to its detail
-  await F.getByRole('button', { name: 'See the accounts' }).first().click();
-  await expect(V.locator('#cnAccs')).toBeInViewport();
+  // in short: the pasting accounts, the post that reached all three chats, the renamed account
+  const F = V.locator('.cn-blf');
+  await expect(F).toContainText('acc_two and acc_three paste acc_one’s posts into Lamp Buyers EU and Lamp Buyers US word for word, minutes apart.');
+  await expect(F).toContainText('A post from Lamp Market News reached 3 chats in 7 min: Lamp Buyers EU → Lamp Buyers US (+3 min) → Lamp Reviews (+7 min).');
+  await expect(F).toContainText('Lamp Support → LampHelp: one account, 2 names.');
+  // who is connected to whom: each paster's card, a line to acc_one, and the pair between them
+  await expect(V.locator('.cn-pp[data-k="Telegram:6000003"]')).toContainText('Pastes acc_one’s posts (1)');
+  await expect(V.locator('.cn-pp[data-k="Telegram:6000001"]')).toContainText('Repeated by 2 accounts');
+  await expect(V.locator('.cn-wl')).toHaveCount(2); await expect(V.locator('.cn-pair')).toContainText('pastes acc_one');
+  // pick an account: what it does, and who it is tied to
+  await V.locator('.cn-pp[data-k="Telegram:6000003"]').click();
+  const Dos = V.locator('#cnDos');
+  await expect(Dos).toContainText('Pasted 1 of acc_one’s posts into Lamp Buyers US word for word, 2 min later — not forwarded.');
+  await expect(Dos).toContainText('Posted the same post as acc_two, 40 s apart.');
+  await Dos.locator('.cn-tie', { hasText: 'acc_one' }).click(); await expect(Dos.locator('h3')).toHaveText('acc_one');
+  // the widest post, drawn
+  await expect(V.locator('#cnSpread .cn-pt')).toHaveCount(3); await expect(V.locator('#cnSpread .cn-pt').nth(2)).toContainText('+7 min');
+  await expect(V.locator('#cnSpread .cn-sq')).toContainText(PUSH.slice(0, 40));
   // the support account renamed: same number, two names, in order
   await expect(V).toContainText('Lamp Support → LampHelp');
   await page.evaluate(() => select('ent', 'tgid:5550001'));
@@ -104,7 +100,7 @@ test('the chat network says what it is, and leads to the messages themselves', a
   const errors = await open(page, '#/home', { legacy: false, osintSample: true });
   await page.evaluate(() => { DB.active = 'c-lantern'; UI.ivView = 'chats'; go(caseHash('c-lantern', 'infra')); });
   await expect(page.getByRole('button', { name: 'Chat network' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.cn-intro')).toContainText('the messages themselves are evidence');
+  await expect(page.locator('.cn-head')).toContainText('Worked out by rules from the exports');
   const n = await page.evaluate(() => DB.records.filter(r => r.caseId === 'c-lantern' && r.chatAuthor).length);
   expect(n).toBeGreaterThan(0);
   await page.locator('.cn-head').getByRole('button', { name: 'Read the messages' }).click();
@@ -113,12 +109,12 @@ test('the chat network says what it is, and leads to the messages themselves', a
   noErrors(errors);
 });
 
-test('@phone the chat network fits a phone: paths, words and account signals readable without sideways scrolling', async ({ page }) => {
+test('@phone the chat network fits a phone: the lines become words on the cards, and picking an account shows it', async ({ page }) => {
   const errors = await open(page, '#/home', { legacy: false, osintSample: true });
   await page.evaluate(() => { DB.active = 'c-lantern'; UI.ivView = 'chats'; go(caseHash('c-lantern', 'infra')); });
-  await expect(page.locator('#cnRoutes .cn-q').first()).toBeVisible();
-  const box = await page.locator('#cnAccs tr', { hasText: 'quickfix' }).locator('.chip').first().boundingBox();
-  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  const q = page.locator('.cn-pp', { hasText: 'quickfix' });
+  await expect(q.locator('.cn-xr')).toContainText('pastes Harbourline Refund Desk · 2');
+  await q.click(); await expect(page.locator('#cnDos h3')).toHaveText('quickfix'); await expect(page.locator('#cnDos')).toBeInViewport({ ratio: 0.1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   noErrors(errors);
 });

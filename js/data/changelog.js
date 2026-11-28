@@ -4,6 +4,34 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "1.95",
+  "name": "The chat network as a brief, with the people drawn",
+  "date": "2026-11-28",
+  "summary": "Infrastructure → Chat network reads like an analyst's brief: a few findings with how sure they are, a picture of who repeats whom, one post's spread drawn out, what the chats name and where else it turns up, and the private chat in its own words.",
+  "changes": [
+    {
+      "type": "changed",
+      "text": "“In short” states what the chats show in sentences marked strong or moderate: a channel whose every post turns up in a private group a minute later, accounts pasting another's posts word for word (and whether they were made days before), the widest spread, what a private group names, names that turn up elsewhere in the case, renamed accounts. Each leads to its detail."
+    },
+    {
+      "type": "added",
+      "text": "“Who is connected to whom”: the chats as rooms with their accounts in them, and a line wherever one account repeated another's words — solid when forwarded, dashed when pasted — with how often and how fast. Pick an account to see what it does here in sentences, who it is tied to, what it names and its own messages."
+    },
+    {
+      "type": "added",
+      "text": "“What they name”: each address, domain, wallet, email or handle in the chats, who said it first and in which words, and how many other records of this case (and other cases) hold it — an address from the staff chat that is also in the event log and CloudTrail shows here. One click lists those records."
+    },
+    {
+      "type": "added",
+      "text": "“How a post spread” draws the widest one, chat by chat with the minutes between; “in their own words” lists the private chat's messages in order, copies left out."
+    },
+    {
+      "type": "removed",
+      "text": "The path groups and the account table from 1.94."
+    }
+  ]
+},
+{
   "version": "1.94",
   "name": "A chat network you can read",
   "date": "2026-11-28",

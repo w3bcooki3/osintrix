@@ -33,9 +33,9 @@ test('dates inside IDs: Bluesky, Slack and Discord links; a Discord account made
   const body = await page.evaluate(() => DB.records.find(r => r.chatAuthor && r.chatAuthor.names[0].uname === 'claims_helper').body);
   expect(body).toContain('Discord account created: 2025-03-08 09:00 UTC (2 days before the first message here)');
   await page.evaluate(() => { UI.ivView = 'chats'; go(caseHash('c-lantern', 'infra')); });
-  await expect(page.locator('#cnAccs tr', { hasText: 'Claims Helper' })).toContainText('made 2 days before posting');
-  await expect(page.locator('#cnAccs tr', { hasText: 'Old' })).not.toContainText('before posting');
-  await expect(page.locator('.cn-fl')).toContainText('Claims Helper (2 days) was made shortly before its first message');
+  await expect(page.locator('.cn-pp', { hasText: 'Claims Helper' })).toContainText('new account · 2 days');
+  await expect(page.locator('.cn-pp', { hasText: 'Old' })).not.toContainText('new account');
+  await expect(page.locator('.cn-blf')).toContainText('Claims Helper was made 2 days before its first message here.');
   await page.evaluate(id => select('ent', 'dcid:' + id), id);
   await expect(page.locator('#insp')).toContainText('Made 2 days before its first message');
   noErrors(errors);

@@ -187,6 +187,10 @@ function walletSubmit(){
 document.addEventListener('input', ev => { if(ev.target && ev.target.id === 'wlText'){ const h = $('wlHint'); if(!h) return; clearTimeout(UI.wlT); UI.wlT = setTimeout(() => { let P = null; try{ P = walletParse(ev.target.value); }catch(e){} h.textContent = P ? 'Recognised: ' + P.label : ev.target.value.trim() ? 'Not recognised yet' : ''; }, 250); } });
 const WL_ACTS = {
   ivView:(id, v) => { UI.ivView = v; renderMain(); },
+  cnSel:(id, v, t) => { CN_UI.sel = String(v); const S = cnStory(DB.active), d = document.getElementById('cnDos'); if(!d) return renderMain(); d.innerHTML = cnDossier(S, CN_UI.sel); cnWire();
+    const to = t && t.dataset && t.dataset.jump ? 'cnCast' : innerWidth < 1200 && t && t.closest && t.closest('#cnG') ? 'cnDos' : ''; if(to){ const n = document.getElementById(to); if(n) n.scrollIntoView({behavior:'smooth', block:'start'}); } },
+  cnAll:(id, v) => { CN_UI.all.add(+v); renderMain(); },
+  cnElse:(id, v) => { UI.facet.ids = String(v).split(',').filter(Boolean); UI.facet.idsLabel = 'records that name it'; UI.tlMode = 'events'; UI.q = ''; go(caseHash(DB.active, 'timeline')); },
   cnJump:(id, v) => { const n = document.getElementById(String(v)); if(n){ n.scrollIntoView({behavior:'smooth', block:'start'}); const d = n.querySelector('details'); if(d) d.open = true; } },
   cnMsgs:() => { const R = DB.records.filter(r => r.caseId === DB.active && r.chatAuthor).map(r => r.id); if(!R.length) return; UI.facet.ids = R; UI.facet.idsLabel = 'chat records, one per author'; UI.tlMode = 'events'; UI.q = ''; go(caseHash(DB.active, 'timeline')); },
   wlPaste:() => walletPasteDlg(),
