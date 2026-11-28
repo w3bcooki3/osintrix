@@ -62,7 +62,7 @@ test('Op Lantern also has chats, pictures and a document, read by the same impor
   expect(r.geo).toEqual(['Sadama street by the old port, Tallinn']); expect(r.places).toBeGreaterThanOrEqual(2); expect(r.desk).toBe(true);
   // the chat network finds the post pushed into several chats, and the file inspector reads the document's history
   await page.evaluate(() => { UI.ivView = 'chats'; go('#/case/c-lantern/infra'); });
-  await expect(page.locator('#main')).toContainText('Coordinated pushes');
+  await expect(page.locator('#cnRoutes')).toContainText('Refunds are paid within 24 hours');
   await page.evaluate(() => { const x = DB.records.find(y => y.title === 'File: handbook.docx'); attAct('attKit', x.id, x.att[0].id); });
   await expect(page.locator('#main')).toContainText('Deleted text still in the file'); await expect(page.locator('#main')).toContainText('Sadama, Tallinn');
   // added once: running it again changes nothing

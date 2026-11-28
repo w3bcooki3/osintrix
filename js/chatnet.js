@@ -1,15 +1,14 @@
 /* ==========================================================================
-   Chats & forwards — the network behind Telegram and Discord chats you imported
-   (case → Infrastructure → Chat network)
-     · sources: every channel your chats forward from — how often, into how many
-       chats, first and last time, and whether it turns up in your other cases
-     · coordinated pushes: the same post appearing in several chats within
-       minutes — forwarded from one source, or copy-pasted — and which chat had
-       it first
-     · copy-paste accounts: the same text sent by different accounts, a sign
-       of coordinated or automated posting
-     · clusters: chats that draw on the same sources, grouped, with what they share
-     · a map: sources on the left, your chats on the right, width = forwards
+   Chat network — how posts travel between the Telegram and Discord chats you
+   imported, and who moves them (case → Infrastructure → Chat network)
+     · what stands out: a few plain sentences, each leading to its detail
+     · how posts travelled: the same text in several chats, or from several
+       accounts, with its words, grouped by the path it took (which chat had it
+       first, how long the others took), forwarded or pasted
+     · accounts: one row per account across the chats, with its signals —
+       made just before posting, renamed, first with shared posts, the same
+       words as other accounts
+     · chats and sources: what each chat holds, and the channels forwarded from
    And for every account number (Telegram or Discord): the names it went by, when.
    Built from what the exports recorded; nothing is looked up.
    ========================================================================== */
@@ -68,36 +67,114 @@ function cnNamesHtml(k){
 function cnRenamed(caseId){ const ids = new Map(); for(const r of DB.records){ if(r.caseId !== caseId || !r.chatAuthor || !r.chatAuthor.id) continue; const k = (r.chatAuthor.app === 'Telegram' ? 'tgid:' : 'dcid:') + r.chatAuthor.id; ids.set(k, 1); }
   return [...ids.keys()].map(k => ({k, L:cnNames(k)})).filter(x => x.L.length > 1).sort((a, b) => b.L.length - a.L.length); }
 
-/* ---------- the view ---------- */
-function cnMap(X){
-  const S = X.sources.slice(0, 18), C = X.chats; if(!S.length || !C.length) return '';
-  const H = Math.max(S.length, C.length) * 30 + 30, W = 760, lx = 220, rx = 540, ys = i => 26 + i * (H - 40) / Math.max(1, S.length - 1 || 1), yc = i => 26 + i * (H - 40) / Math.max(1, C.length - 1 || 1);
-  const yS = i => S.length === 1 ? H / 2 : ys(i), yC = i => C.length === 1 ? H / 2 : yc(i), mx = Math.max(1, ...S.flatMap(s => [...s.chats.values()]));
-  const paths = S.flatMap((s, i) => [...s.chats.entries()].map(([ci, n]) => `<path d="M${lx},${yS(i)} C${(lx + rx) / 2},${yS(i)} ${(lx + rx) / 2},${yC(ci)} ${rx},${yC(ci)}" stroke-width="${(1 + 9 * n / mx).toFixed(1)}" class="${s.other.length ? 'x' : ''}"><title>${esc(s.name)} → ${esc(C[ci].name)}: ${n}</title></path>`)).join('');
-  return `<svg class="cn-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Forward network: ${S.length} sources into ${C.length} chats">${paths}
-    ${S.map((s, i) => `<g><circle cx="${lx}" cy="${yS(i)}" r="5" class="${s.other.length ? 'x' : ''}"/><text x="${lx - 10}" y="${yS(i) + 4}" text-anchor="end">${esc(s.name.length > 26 ? s.name.slice(0, 25) + '…' : s.name)}</text></g>`).join('')}
-    ${C.map((c, i) => `<g><rect x="${rx}" y="${yC(i) - 7}" width="14" height="14" rx="3"/><text x="${rx + 22}" y="${yC(i) + 4}">${esc(c.name.length > 28 ? c.name.slice(0, 27) + '…' : c.name)}</text></g>`).join('')}</svg>`;
+/* ---------- the story: accounts, the paths posts took, what stands out ---------- */
+const CN2 = {key:'', v:null};
+const cnAk = (app, a) => a && a[0] ? app + ':' + a[0] : app + ':name:' + String(a ? a[1] : '?').toLowerCase();
+const cnDur = ms => ms < 60000 ? Math.max(1, Math.round(ms / 1000)) + ' s' : ms < 3600000 ? Math.round(ms / 60000) + ' min' : ms < 864e5 ? (ms / 3600000).toFixed(1).replace(/\.0$/, '') + ' h' : Math.round(ms / 864e5) + ' days';
+const cnMed = L => { const s = [...L].sort((a, b) => a - b); return s.length ? s[(s.length - 1) >> 1] : 0; };
+/* the words of a shared post: the net keeps only fingerprints, so they are read back from the authors' records */
+function cnTexts(caseId, want){
+  const out = new Map(); if(!want.size) return out;
+  for(const r of DB.records){ if(r.caseId !== caseId || !r.chatAuthor || !r.body) continue;
+    for(const part of String(r.body).replace(/\n+… [\d,.\s]+more messages not kept[\s\S]*$/, '').split(/\n(?=\[\d{4}-\d\d-\d\d \d\d:\d\d UTC\])/)){
+      const m = /^\[\d{4}-\d\d-\d\d \d\d:\d\d UTC\](?: \(forwarded from [^\n]*?\))? ([\s\S]*)$/.exec(part.trim()); if(!m) continue;
+      const fp = chatFp(m[1]); if(fp && want.has(fp) && !out.has(fp)) out.set(fp, m[1].trim().slice(0, 400)); }
+    if(out.size === want.size) break; }
+  return out;
 }
+function cnStory(caseId){
+  const key = caseId + ':' + rev; if(CN2.key === key) return CN2.v;
+  const X = cnIndex(caseId), R = X.chats.map(c => c.r);
+  /* each author's record, to open from a row */
+  const recOf = new Map(); for(const r of DB.records){ const A = r.chatAuthor; if(r.caseId !== caseId || !A) continue;
+    for(const k of A.id ? [A.app + ':' + A.id] : (A.names || []).map(n => A.app + ':name:' + String(n.name).toLowerCase())) recOf.set(A.chat + '\u0000' + k, r); }
+  /* accounts, across the chats */
+  const acc = new Map();
+  R.forEach((r, ci) => { const N = r.chatnet; for(const m of N.msgs){ const a = N.authors[m[1]] || ['', '?'], k = cnAk(N.app, a); let x = acc.get(k);
+    if(!x){ x = {k, app:N.app, id:a[0] || '', name:a[1], chats:new Map(), n:0, first:m[0], last:m[0], fwd:new Map(), lead:0, same:new Set(), rec:null}; acc.set(k, x); }
+    x.n++; x.chats.set(ci, (x.chats.get(ci) || 0) + 1); if(m[0] >= x.last){ x.last = m[0]; x.name = a[1]; } if(m[0] < x.first) x.first = m[0];
+    if(m[2] >= 0){ const sn = N.srcs[m[2]][1]; x.fwd.set(sn, (x.fwd.get(sn) || 0) + 1); }
+    if(!x.rec) x.rec = recOf.get(N.chat + '\u0000' + k) || null; } });
+  /* shared posts: one text in two or more chats, or from two or more accounts */
+  const byFp = new Map();
+  R.forEach((r, ci) => { const N = r.chatnet; for(const m of N.msgs){ if(!m[3]) continue; const a = N.authors[m[1]] || ['', '?']; let L = byFp.get(m[3]); if(!L) byFp.set(m[3], L = []);
+    L.push({ci, t:m[0], a, ak:cnAk(N.app, a), src:m[2] >= 0 ? N.srcs[m[2]][1] : ''}); } });
+  const posts = [];
+  for(const [fp, L] of byFp){ L.sort((a, b) => a.t - b.t); const nc = new Set(L.map(x => x.ci)).size, na = new Set(L.map(x => x.ak)).size; if(nc < 2 && na < 2) continue;
+    const firstIn = new Map(); for(const x of L) if(!firstIn.has(x.ci)) firstIn.set(x.ci, x);
+    posts.push({fp, hits:L, route:[...firstIn.values()], chats:nc, accs:na, t:L[0].t});
+    if(nc >= 2) acc.get(L[0].ak).lead++;
+    const pasters = [...new Set(L.filter(x => !x.src).map(x => x.ak))]; if(pasters.length >= 2) for(const p of pasters) for(const q of pasters) if(p !== q) acc.get(p).same.add(q); }
+  /* grouped by the path they took: the chats in the order they had it */
+  const G = new Map(); for(const p of posts){ const multi = p.chats >= 2, k = multi ? p.route.map(x => x.ci).join('>') : 'in:' + p.route[0].ci; let g = G.get(k);
+    if(!g) G.set(k, g = {k, multi, chats:p.route.map(x => x.ci), posts:[]}); g.posts.push(p); }
+  const routes = [...G.values()].map(g => ({...g, delays:g.chats.slice(1).map((ci, i) => cnMed(g.posts.map(p => p.route[i + 1].t - p.route[0].t))),
+      via:[...new Set(g.posts.flatMap(p => p.hits.filter(h => h.src).map(h => h.src)))].filter(v => v.toLowerCase() !== String(X.chats[g.chats[0]].name).toLowerCase()), start:Math.min(...g.posts.map(p => p.t)), end:Math.max(...g.posts.map(p => p.t))}))
+    .sort((a, b) => b.multi - a.multi || b.posts.length - a.posts.length || b.chats.length - a.chats.length);
+  routes.forEach(g => g.posts.sort((a, b) => a.t - b.t));
+  const texts = cnTexts(caseId, new Set(routes.flatMap(g => g.posts.slice(0, 25).map(p => p.fp))));
+  /* signals on each account */
+  const fresh = new Map((typeof cnFresh === 'function' ? cnFresh(caseId) : []).map(x => ['Discord:' + x.A.id, x]));
+  const renamed = new Map(cnRenamed(caseId).map(x => [(x.k.startsWith('tgid:') ? 'Telegram:' : 'Discord:') + entSplit(x.k).v, x.L]));
+  for(const x of acc.values()){ x.fresh = fresh.get(x.k) || null; x.renamed = renamed.get(x.k) || null; x.ent = x.id ? (x.app === 'Telegram' ? 'tgid:' : 'dcid:') + x.id : '';
+    x.score = (x.fresh ? 3 : 0) + (x.renamed ? 2 : 0) + (x.same.size ? 2 : 0) + (x.lead ? 1 + Math.min(2, x.lead / 4) : 0) + (x.chats.size > 1 ? 1 : 0); }
+  const accounts = [...acc.values()].sort((a, b) => b.score - a.score || b.n - a.n);
+  /* accounts that post the same words: connected groups */
+  const seen = new Set(), rings = [];
+  for(const x of accounts){ if(!x.same.size || seen.has(x.k)) continue; const ring = [], st = [x.k];
+    while(st.length){ const k = st.pop(); if(seen.has(k)) continue; seen.add(k); const y = acc.get(k); ring.push(y); for(const q of y.same) st.push(q); }
+    const ks = new Set(ring.map(y => y.k)), n = posts.filter(p => new Set(p.hits.filter(h => !h.src && ks.has(h.ak)).map(h => h.ak)).size >= 2).length;
+    rings.push({accs:ring.sort((a, b) => a.first - b.first), n}); }
+  let t0 = Infinity, t1 = -Infinity; for(const x of acc.values()){ t0 = Math.min(t0, x.first); t1 = Math.max(t1, x.last); }
+  return CN2.key = key, CN2.v = {X, accounts, acc, posts, routes, texts, rings, t0, t1};
+}
+/* a few plain sentences, strongest first; each leads to where it is shown */
+function cnFindings(c, S){
+  const X = S.X, nm = i => '<b>' + esc(X.chats[i].name) + '</b>', who = x => '<b>' + esc(x.name) + '</b>', F = [], list = L => L.length < 3 ? L.join(' and ') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
+  for(const g of S.routes.filter(g => g.multi).slice(0, 2)){
+    F.push([`${g.posts.length === 1 ? 'A post' : g.posts.length + ' posts'} took the same path: ${g.chats.map((ci, i) => nm(ci) + (i ? ` <span class="t3">(+${cnDur(g.delays[i - 1])})</span>` : '')).join(' → ')}${g.via.length ? ', forwarded from ' + list(g.via.slice(0, 2).map(v => '<b>' + esc(v) + '</b>')) : ''}.`, 'cnRoutes', 'See the posts']); }
+  for(const r of S.rings.slice(0, 2)) F.push([`${list(r.accs.slice(0, 4).map(who))}${r.accs.length > 4 ? ' and ' + (r.accs.length - 4) + ' more' : ''} posted the same words${r.n > 1 ? ' ' + r.n + ' times' : ''}, typed or pasted rather than forwarded.`, 'cnRoutes', 'See the posts']);
+  const fr = S.accounts.filter(x => x.fresh).sort((a, b) => a.fresh.gap - b.fresh.gap);
+  if(fr.length) F.push([`${list(fr.slice(0, 3).map(x => who(x) + ` <span class="t3">(${fxAgo(x.fresh.gap)})</span>`))}${fr.length > 3 ? ' and ' + (fr.length - 3) + ' more' : ''} ${fr.length === 1 ? 'was' : 'were'} made shortly before ${fr.length === 1 ? 'its' : 'their'} first message — the date is inside the Discord account ID.`, 'cnAccs', 'See the accounts']);
+  for(const x of S.accounts.filter(x => x.renamed).slice(0, 2)) F.push([`${x.renamed.map(n => '<b>' + esc(n.name) + '</b>').join(' → ')}: one account number, ${x.renamed.length} names.`, 'cnAccs', 'See the accounts']);
+  for(const s of X.sources.filter(s => s.other.length).slice(0, 2)) F.push([`<b>${esc(s.name)}</b> also feeds chats in ${list(s.other.map(id => '<b>' + esc(caseNm(theCase(id), 30)) + '</b>'))}.`, 'cnSrc', 'See the sources']);
+  for(const g of X.clusters.slice(0, 1)) F.push([`${list(g.chats.map(nm))} draw on the same sources${g.shared.length ? ' (' + g.shared.slice(0, 3).map(s => esc(s.name)).join(', ') + ')' : ''}.`, 'cnSrc', 'See the sources']);
+  return F.slice(0, 6);
+}
+
+/* ---------- the view ---------- */
 function cnView(c){
-  const X = cnIndex(c.id), ago = ms => ms < 60000 ? Math.round(ms / 1000) + ' s' : ms < 3600000 ? Math.round(ms / 60000) + ' min' : ms < 864e5 ? (ms / 3600000).toFixed(1) + ' h' : Math.round(ms / 864e5) + ' days', d = t => esc(E.fmtFull(t, tz()).slice(0, 16));
+  const X = cnIndex(c.id);
   if(!X.chats.length) return empty('message-square', 'No chat exports in this case', 'Drop a Telegram Desktop export (result.json) or a DiscordChatExporter JSON into Capture. Each author becomes a record, and the chat’s forwards, shared posts and copy-paste are mapped here.');
-  const fast = X.pushes.filter(p => p.fast), ren = cnRenamed(c.id), nm = i => esc(X.chats[i].name);
-  const nAuth = DB.records.filter(r => r.caseId === c.id && r.chatAuthor).length;
+  const S = cnStory(c.id), nm = i => esc(X.chats[i].name), day = t => esc(E.fmtDate(t, tz())), at = t => esc(E.fmtFull(t, tz()).slice(0, 16));
+  const nMsg = X.chats.reduce((s, x) => s + x.n, 0), nAuth = DB.records.filter(r => r.caseId === c.id && r.chatAuthor).length, F = cnFindings(c, S);
+  const open = x => x.ent ? `data-act="selEnt" data-id="${esc(x.ent)}"` : x.rec ? `data-act="selRec" data-id="${esc(x.rec.id)}"` : '';
+  const recFor = h => { const x = S.acc.get(h.ak); return x && x.rec ? x.rec.id : ''; };
+  const how = (h, i) => h.src ? 'forwarded from ' + esc(h.src) : i ? 'pasted, not forwarded' : 'posted';
+  const post = p => { const t = S.texts.get(p.fp), H = p.hits, r = recFor(H[0]);
+    return `<li class="cn-m"><${r ? `button data-act="selRec" data-id="${esc(r)}"` : 'div'} class="cn-mb"><span class="cn-q${t ? '' : ' t3'}">${t ? esc(t) : 'The words are not in the records (past the size kept per author).'}</span>
+      <span class="cn-hits">${H.slice(0, 6).map((h, i) => `<span><b>${esc(h.a[1])}</b> in ${nm(h.ci)} · ${i ? '+' + cnDur(h.t - H[0].t) : at(h.t)} · <span class="t3">${how(h, i)}</span></span>`).join('')}${H.length > 6 ? `<span class="t3">and ${H.length - 6} more</span>` : ''}</span></${r ? 'button' : 'div'}></li>`; };
+  const route = (g, i) => `<details class="cn-r"${i === 0 ? ' open' : ''}><summary><span class="cn-path">${g.multi ? g.chats.map((ci, j) => `${j ? `<span class="cn-arr">→${g.delays[j - 1] ? ' +' + cnDur(g.delays[j - 1]) : ''}</span>` : ''}<span class="cn-ch">${nm(ci)}</span>`).join('') : `<span class="t3">Inside</span> <span class="cn-ch">${nm(g.chats[0])}</span> <span class="t3">from several accounts</span>`}</span>
+      <span class="cn-rm">${g.posts.length} post${g.posts.length === 1 ? '' : 's'} · ${day(g.start)}${day(g.end) !== day(g.start) ? ' – ' + day(g.end) : ''}${g.via.length ? ' · via ' + g.via.slice(0, 2).map(esc).join(', ') : ''}</span></summary>
+    <ol class="cn-ms">${g.posts.slice(0, 25).map(post).join('')}</ol>${g.posts.length > 25 ? `<p class="t3 small cn-more">${g.posts.length - 25} more on this path.</p>` : ''}</details>`;
+  const sig = x => [x.fresh ? `<span class="chip amber sq">made ${fxAgo(x.fresh.gap)} before posting</span>` : '', x.renamed ? `<span class="chip sq">renamed ${x.renamed.length}×</span>` : '',
+    x.same.size ? `<span class="chip sq">same words as ${x.same.size} other${x.same.size === 1 ? '' : 's'}</span>` : '', x.lead ? `<span class="chip sq">first with ${x.lead} shared post${x.lead === 1 ? '' : 's'}</span>` : '',
+    x.fwd.size ? `<span class="t3 cn-fw">forwards from ${[...x.fwd.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([n]) => esc(n)).join(', ')}</span>` : ''].join('');
+  const A = S.accounts.slice(0, 60), lead = ci => X.leads.get(ci) || 0, accIn = ci => S.accounts.filter(x => x.chats.has(ci)).length;
   return `<div class="cn">
-    <p class="cn-intro t3">How posts travel between the chats you imported: where they are forwarded from, the same post pushed into several chats, the same text from different accounts. The messages themselves are evidence, one record per author.${nAuth ? ` <button class="btn sm" data-act="cnMsgs">${ico('message-square','sm')}Read the messages (${nAuth} author${nAuth === 1 ? '' : 's'})</button>` : ''}</p>
-    <div class="cn-sum">${[[X.chats.length, 'chats'], [X.chats.reduce((s, x) => s + x.n, 0).toLocaleString(), 'messages'], [X.sources.length, 'sources forwarded from'], [fast.length, 'pushed into several chats within ' + CN_PUSH_MIN + ' min'], [X.copy.length, 'texts sent by several accounts'], [ren.length, 'accounts that changed name']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-    ${X.sources.length ? `<section class="card"><header><h3>Forward map</h3><span class="t3 small">sources → your chats · width = forwards${X.sources.some(s => s.other.length) ? ' · <span class="cn-x">orange</span>: also in another case' : ''}</span></header><div class="body cn-mapw">${cnMap(X)}</div></section>` : ''}
-    <div class="cn-two">
-      <section class="card"><header><h3>Sources</h3><span class="t3 small">channels your chats forward from</span></header><div class="body flush">${X.sources.length ? `<table class="tbl cn-t"><thead><tr><th>Source</th><th class="n">Forwards</th><th class="n">Chats</th><th>Seen</th></tr></thead><tbody>${X.sources.slice(0, 40).map(s => `<tr><td><b>${esc(s.name)}</b>${s.id ? `<small class="mono t3">${esc(s.id)}</small>` : ''}${s.other.length ? `<small class="cn-o">also in ${s.other.map(id => esc(caseNm(theCase(id), 22))).join(', ')}</small>` : ''}</td><td class="n">${s.n}</td><td class="n">${s.chats.size}</td><td class="w">${d(s.first)}${s.last > s.first ? '<br>' + d(s.last) : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="t3" style="padding:12px 16px">No forwards in these exports.</p>'}</div></section>
-      <section class="card"><header><h3>Coordinated pushes</h3><span class="t3 small">the same post in several chats</span></header><div class="body flush">${X.pushes.length ? X.pushes.slice(0, 20).map(p => `<button class="li cn-p${p.fast ? ' fast' : ''}" data-act="selRec" data-id="${p.rec.id}"><div class="main2"><b>${p.fast ? 'Within ' + ago(p.spread) : 'Over ' + ago(p.spread)} — ${p.chats.length} chats${p.src ? ', from ' + esc(p.src) : ''}${p.copied && p.forwarded ? ' (' + p.copied + ' copy-pasted)' : !p.forwarded ? ' (copy-pasted, not forwarded)' : ''}</b>
-          <small>${p.chats.map((x, i) => `${nm(x.ci)} ${i ? '+' + ago(x.t - p.chats[0].t) : '<em>first</em>'}`).join(' · ')}</small></div></button>`).join('') : '<p class="t3" style="padding:12px 16px">No post appears in more than one chat.</p>'}</div></section>
+    <div class="cn-head"><div><p class="cn-k"><b>${X.chats.length} chat${X.chats.length === 1 ? '' : 's'}</b> · ${nMsg.toLocaleString()} messages · ${S.accounts.length} accounts${isFinite(S.t0) ? ' · ' + day(S.t0) + (day(S.t1) !== day(S.t0) ? ' – ' + day(S.t1) : '') : ''}</p>
+      <p class="cn-intro t3">How posts travel between the chats you imported, and who moves them. Read from the exports only; the messages themselves are evidence, one record per author.</p></div>
+      ${nAuth ? `<button class="btn" data-act="cnMsgs">${ico('message-square','sm')}Read the messages</button>` : ''}</div>
+    <section class="card cn-f"><header><h3>What stands out</h3></header><div class="body">${F.length ? `<ul class="cn-fl">${F.map(([t, to, l]) => `<li><span>${t}</span> <button class="lnk" data-act="cnJump" data-v="${to}">${l}</button></li>`).join('')}</ul>` : '<p class="t3" style="margin:0">Nothing stands out: no post turns up in more than one chat or from more than one account, and no account is new or renamed.</p>'}</div></section>
+    <section class="card" id="cnRoutes"><header><h3>How posts travelled</h3><span class="t3 small">the same words in several chats, or from several accounts, by the path they took</span></header><div class="body flush">${S.routes.length ? S.routes.slice(0, 15).map(route).join('') : '<p class="t3" style="padding:12px 16px;margin:0">No post appears in more than one chat or from more than one account. Very short messages (“ok”, “thanks”) are not compared.</p>'}</div></section>
+    <section class="card" id="cnAccs"><header><h3>Accounts</h3><span class="t3 small">everyone who posted, across the chats — the ones with signals first</span></header><div class="body flush cn-tw"><table class="tbl cn-t cn-at"><thead><tr><th>Account</th><th>Chats</th><th class="n">Messages</th><th>Active</th><th>Signals</th></tr></thead><tbody>
+      ${A.map(x => `<tr ${open(x)}><td><b>${esc(x.name)}</b><small class="t3">${esc(x.app)}${x.id ? ' · <span class="mono">' + esc(x.id) + '</span>' : ''}</small></td><td>${[...x.chats.keys()].map(ci => `<span class="cn-c">${nm(ci)}</span>`).join('')}</td><td class="n">${x.n}<span class="cn-u"> message${x.n === 1 ? '' : 's'}</span></td><td class="w">${day(x.first)}${day(x.last) !== day(x.first) ? '<br>' + day(x.last) : ''}</td><td><div class="cn-sg">${sig(x) || '<span class="t3 cn-none">—</span>'}</div></td></tr>`).join('')}</tbody></table>
+      ${S.accounts.length > A.length ? `<p class="t3 small cn-more">${S.accounts.length - A.length} more accounts, none with signals.</p>` : ''}</div></section>
+    <div class="cn-two" id="cnSrc">
+      <section class="card"><header><h3>Chats</h3></header><div class="body flush cn-tw"><table class="tbl cn-t"><thead><tr><th>Chat</th><th class="n">Messages</th><th class="n">Accounts</th><th class="n">First with</th></tr></thead><tbody>
+        ${X.chats.map((x, i) => `<tr><td><b>${nm(i)}</b><small class="t3">${esc(x.app)}${x.r.chatnet.kind ? ' ' + esc(x.r.chatnet.kind) : ''}</small></td><td class="n">${x.n.toLocaleString()}</td><td class="n">${accIn(i)}</td><td class="n">${lead(i) || '—'}</td></tr>`).join('')}</tbody></table>
+        <p class="t3 small cn-more">“First with”: shared posts this chat had before the others.</p></div></section>
+      <section class="card"><header><h3>Sources</h3><span class="t3 small">channels forwarded from</span></header><div class="body flush cn-tw">${X.sources.length ? `<table class="tbl cn-t"><thead><tr><th>Source</th><th class="n">Forwards</th><th>Into</th><th>Seen</th></tr></thead><tbody>${X.sources.slice(0, 40).map(s => `<tr><td><b>${esc(s.name)}</b>${s.id ? `<small class="mono t3">${esc(s.id)}</small>` : ''}${s.other.length ? `<small class="cn-o">also in ${s.other.map(id => esc(caseNm(theCase(id), 22))).join(', ')}</small>` : ''}</td><td class="n">${s.n}</td><td>${[...s.chats.entries()].sort((a, b) => b[1] - a[1]).map(([ci, n]) => `${nm(ci)} <span class="t3">${n}</span>`).join('<br>')}</td><td class="w">${day(s.first)}${day(s.last) !== day(s.first) ? '<br>' + day(s.last) : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="t3" style="padding:12px 16px;margin:0">Nothing in these chats was forwarded from a channel.</p>'}</div></section>
     </div>
-    <div class="cn-two">
-      <section class="card"><header><h3>Same text, different accounts</h3><span class="t3 small">not forwarded — typed or pasted</span></header><div class="body flush">${X.copy.length ? X.copy.slice(0, 15).map(x => `<div class="li cn-c"><div class="main2"><b>${x.accounts.length} accounts${x.chats > 1 ? ' in ' + x.chats + ' chats' : ''}, within ${ago(x.spread || 1000)}</b><small>${x.accounts.slice(0, 6).map(a => esc(a.a[1]) + (a.a[0] ? ' <span class="mono t3">' + esc(a.a[0]) + '</span>' : '')).join(' · ')}</small></div></div>`).join('') : '<p class="t3" style="padding:12px 16px">No message was sent word for word by more than one account.</p>'}</div></section>
-      <section class="card"><header><h3>Clusters and first posters</h3><span class="t3 small">chats that share sources</span></header><div class="body">${X.clusters.length ? X.clusters.map(g => `<div class="cn-cl"><b>${g.chats.map(nm).join(' · ')}</b><small>share ${g.shared.map(s => esc(s.name)).join(', ') || 'sources'}</small></div>`).join('') : '<p class="t3" style="margin:0">No two chats share a third of their sources.</p>'}
-        ${X.leads.size ? `<h4 class="cn-h">Posts first</h4>${[...X.leads.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([ci, n]) => `<div class="cn-cl"><b>${nm(ci)}</b><small>first with ${n} shared post${n === 1 ? '' : 's'}</small></div>`).join('')}` : ''}</div></section>
-    </div>
-    ${(F => F.length ? `<section class="card"><header><h3>Accounts made just before they posted</h3><span class="t3 small">Discord accounts created within 30 days of their first message — the date is inside the account ID</span></header><div class="body flush">${F.slice(0, 30).map(x => `<button class="li" data-act="selEnt" data-id="dcid:${esc(x.A.id)}"><div class="main2"><b>${esc(x.A.names && x.A.names.length ? x.A.names[x.A.names.length - 1].name : x.A.id)} <span class="t3">· ${esc(x.A.chat)}</span></b><small>created ${esc(E.fmtFull(x.t, tz()).slice(0, 16))} · first message ${fxAgo(x.gap)} later · ${x.A.n} message${x.A.n === 1 ? '' : 's'}</small></div></button>`).join('')}</div></section>` : '')(typeof cnFresh === 'function' ? cnFresh(c.id) : [])}
-    ${ren.length ? `<section class="card"><header><h3>Accounts that changed their name</h3><span class="t3 small">same account number, different names</span></header><div class="body flush">${ren.slice(0, 30).map(x => `<button class="li" data-act="selEnt" data-id="${esc(x.k)}"><div class="main2"><b>${x.L.map(n => esc(n.name)).join(' → ')}</b><small><span class="mono">${esc(entSplit(x.k).v)}</span> · ${esc(E.fmtDate(x.L[0].first, tz()))} – ${esc(E.fmtDate(x.L[x.L.length - 1].last, tz()))}</small></div></button>`).join('')}</div></section>` : ''}
-    <p class="t3 small">A push within minutes into several chats, and the same words from different accounts, are signs of coordination — not proof: news channels forward the same breaking post, and people paste the same announcement. Read the messages.</p></div>`;
+    <p class="t3 small">The same post in several chats within minutes, and the same words from different accounts, are signs of coordination — not proof: news channels forward the same breaking post, and people paste the same announcement. Read the messages.</p></div>`;
 }

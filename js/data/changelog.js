@@ -4,6 +4,34 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "1.94",
+  "name": "A chat network you can read",
+  "date": "2026-11-28",
+  "summary": "Infrastructure → Chat network is rebuilt around what an investigator asks: what stands out, how posts travelled (with their words), who the accounts are, and where it all came from.",
+  "changes": [
+    {
+      "type": "changed",
+      "text": "“What stands out” opens the page: a few plain sentences — the path posts took and how long each chat took to repeat them, the accounts posting the same words, accounts made just before they posted, renamed accounts, sources that also feed another case — each leading to its detail."
+    },
+    {
+      "type": "changed",
+      "text": "“How posts travelled” replaces the push and copy-paste lists: shared posts are grouped by the path they took between chats, and each shows its words, then every copy — who, in which chat, how long after the first, and whether it was forwarded, pasted or the original."
+    },
+    {
+      "type": "changed",
+      "text": "“Accounts” gives one row per account across the chats, with its signals as labels (made days before posting, renamed, first with shared posts, same words as others, which channels it forwards from); the ones with signals come first, and a row opens the account."
+    },
+    {
+      "type": "removed",
+      "text": "The six number tiles and the forward map; the chats and sources are two plain tables at the end, the sources showing which chats each one feeds."
+    },
+    {
+      "type": "fixed",
+      "text": "On a phone, the account list becomes stacked rows with the signals in view instead of a table that scrolled sideways."
+    }
+  ]
+},
+{
   "version": "1.93",
   "name": "A watchlist that keeps a record",
   "date": "2026-11-28",

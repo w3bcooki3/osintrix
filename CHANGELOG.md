@@ -2,6 +2,21 @@
 
 All notable changes to OSINTrix, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com); this file is generated from `js/data/changelog.js` by `tools/changelog.py`.
 
+## [1.94] — A chat network you can read (2026-11-28)
+
+_Infrastructure → Chat network is rebuilt around what an investigator asks: what stands out, how posts travelled (with their words), who the accounts are, and where it all came from._
+
+### Changed
+- “What stands out” opens the page: a few plain sentences — the path posts took and how long each chat took to repeat them, the accounts posting the same words, accounts made just before they posted, renamed accounts, sources that also feed another case — each leading to its detail.
+- “How posts travelled” replaces the push and copy-paste lists: shared posts are grouped by the path they took between chats, and each shows its words, then every copy — who, in which chat, how long after the first, and whether it was forwarded, pasted or the original.
+- “Accounts” gives one row per account across the chats, with its signals as labels (made days before posting, renamed, first with shared posts, same words as others, which channels it forwards from); the ones with signals come first, and a row opens the account.
+
+### Fixed
+- On a phone, the account list becomes stacked rows with the signals in view instead of a table that scrolled sideways.
+
+### Removed
+- The six number tiles and the forward map; the chats and sources are two plain tables at the end, the sources showing which chats each one feeds.
+
 ## [1.93] — A watchlist that keeps a record (2026-11-28)
 
 _Watched indicators are compared on far more than their reputation: where they point, their mail, certificates, subdomains, registrar and registry status, and money moving through watched wallets. Your own checks build a first-seen/last-seen history, changes can go straight into the case as dated evidence, and each item gets a note, its own interval and a mute. Desktop notices are opt-in._
