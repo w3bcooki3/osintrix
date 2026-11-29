@@ -71,7 +71,7 @@ test('chats & forwards: sources across chats and cases, a push within minutes an
   await page.evaluate(() => { UI.ivView = 'chats'; go(caseHash('c-lantern', 'infra')); });
   const V = page.locator('.cn');
   // in short: the pasting accounts, the post that reached all three chats, the renamed account
-  const F = V.locator('.cn-blf');
+  const F = V.locator('.bf-l');
   await expect(F).toContainText('acc_two and acc_three paste acc_one’s posts into Lamp Buyers EU and Lamp Buyers US word for word, minutes apart.');
   await expect(F).toContainText('A post from Lamp Market News reached 3 chats in 7 min: Lamp Buyers EU → Lamp Buyers US (+3 min) → Lamp Reviews (+7 min).');
   await expect(F).toContainText('Lamp Support → LampHelp: one account, 2 names.');

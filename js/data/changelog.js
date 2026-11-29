@@ -4,6 +4,34 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "1.96",
+  "name": "In short, everywhere",
+  "date": "2026-11-29",
+  "summary": "Every Infrastructure area now opens with what it found, in a few sentences marked strong or moderate, each leading to its detail — and one click keeps them in the report.",
+  "changes": [
+    {
+      "type": "added",
+      "text": "In short at the top of Domains & addresses, Money, Accounts and Active hours, as on the Chat network: names that share a certificate, a registrant or a verification token; addresses many names resolve to; a collection point, a peel chain or money passing straight through; addresses spent together; accounts made within days of each other or renamed; two names that keep the same hours, who sleeps on which clock, an account with no night. Each finding is marked strong or moderate and leads to the owner, the person, the facts or the records behind it."
+    },
+    {
+      "type": "added",
+      "text": "A name, address or wallet an area found that the rest of the case also holds — an address from the DNS results that is also in the event log and CloudTrail — is pointed out, with one click to list those records."
+    },
+    {
+      "type": "added",
+      "text": "“Add to the report” keeps an area's findings as one finding in the case, in plain sentences with their strength, so they appear in the report; adding again updates it rather than adding a second."
+    },
+    {
+      "type": "fixed",
+      "text": "Search and the Refang tool now undo every defanged form the extractor does — evil(dot)com, [:], [/], h[t]tp — not only hxxp and [.]."
+    },
+    {
+      "type": "added",
+      "text": "tools/lint.py, run by the tests: a name defined at the top of two scripts, an action defined in two tables or missing from the dispatcher, a script index.html does not load, and package.json out of step with the app version. tools/stamp.py now keeps package.json's version in step."
+    }
+  ]
+},
+{
   "version": "1.95",
   "name": "The chat network as a brief, with the people drawn",
   "date": "2026-11-28",

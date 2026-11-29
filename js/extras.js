@@ -147,7 +147,8 @@ const RS_ACTS = {
 const defang = s => String(s).replace(/^http/i, 'hxxp').replace(/:\/\//, '[://]').replace(/\./g, '[.]').replace(/@/g, '[@]');
 /* defang only the words in a text that are indicators, so the sentences around them stay readable */
 const defangText = s => String(s).split(/(\s+)/).map(w => /\S/.test(w) && E.extract(w).length ? defang(w) : w).join('');
-const refang = s => String(s).replace(/hxxp/ig, 'http').replace(/\[:\/\/\]/g, '://').replace(/\[\.\]|\(\.\)|\{\.\}/g, '.').replace(/\[@\]|\(at\)|\[at\]/ig, '@');
+/* one refang for the whole app: the engine's, plus the two forms only this one knew (bare hxxp, [://]) */
+const refang = s => E.refang(String(s).replace(/\[:\/\/\]/g, '://').replace(/hxxp/ig, 'http'));
 
 /* ---------- IOCs for a case ---------- */
 function caseIOCs(caseId){

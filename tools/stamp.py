@@ -47,3 +47,11 @@ if sw.is_file():
     print('sw.js  <-  ' + str(len(files)) + ' files for offline use, build ' + build)
 print(str(len(scripts)) + ' scripts preloaded in parallel')
 print('index.html  <-  ' + str(len(re.findall(r'\?v=' + re.escape(ver) + '-', new))) + ' files stamped for v' + ver)
+# package.json carries the same version, as major.minor.0 (npm wants three parts)
+pkg = root / 'package.json'
+if pkg.is_file():
+    t = pkg.read_text(encoding='utf-8')
+    t2 = re.sub(r'("version":\s*")[^"]*(")', lambda m: m.group(1) + (ver if ver.count('.') == 2 else ver + '.0') + m.group(2), t, count=1)
+    if t2 != t:
+        pkg.write_text(t2, encoding='utf-8', newline='')
+        print('package.json  <-  ' + ver)
