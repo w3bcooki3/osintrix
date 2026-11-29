@@ -2,6 +2,19 @@
 
 All notable changes to OSINTrix, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com); this file is generated from `js/data/changelog.js` by `tools/changelog.py`.
 
+## [1.97] — Polish (2026-11-29)
+
+_A pass over every screen on desktop and phone, in both themes: what looked wrong is fixed, and imported post times no longer stretch a case to today._
+
+### Fixed
+- Post times imported for Active hours, from a chat export or a pasted list, are placed on the timeline when the posts start, not at the moment of import. Before, they stretched the case's span — on the Overview, the timeline and the report's bottom line — to the day they were added.
+- Decoder on a phone: the Operation list is the only picker; the desktop row of operation buttons no longer runs off the edge under it.
+- Reference on a phone: “worth a look” stays on one line, and the arrow-key hint, which means nothing on a touch screen, is left out.
+- Help on a phone: the Popular questions row fades at the edge like the other rows that scroll sideways.
+- Threat Intel: an empty stack reads 0 products listed, like the other tiles, instead of a lone dash.
+- Dashboard: “1 feed item mentions your entities”.
+- Domains & addresses: a row with no source record no longer has an empty button in its last column. The Toolbox's Import and Add tool buttons keep their names for screen readers on a phone, where only their icons show.
+
 ## [1.96] — In short, everywhere (2026-11-29)
 
 _Every Infrastructure area now opens with what it found, in a few sentences marked strong or moderate, each leading to its detail — and one click keeps them in the report._

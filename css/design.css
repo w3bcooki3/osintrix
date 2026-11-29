@@ -1336,7 +1336,7 @@ html.ds[data-theme=dark]{--accent-bg:#655cf7}
 .ds .nbr-q{font-size:calc(19px * var(--ts,1));font-weight:600;line-height:1.38;letter-spacing:-.01em}
 .ds .nbr-a{border-top:1px dashed var(--border);padding-top:12px;font-size:calc(14.5px * var(--ts,1));line-height:1.6;color:var(--text-2)}
 .ds .nbr-show{margin-top:auto;justify-content:center;height:40px}
-.ds .nbr-show kbd{font:500 calc(11px * var(--ts,1)) var(--mono);opacity:.75;margin-left:6px;border:1px solid #ffffff55;border-radius:4px;padding:0 5px}
+.ds .nbr-show kbd{font:500 calc(11px * var(--ts,1)) var(--mono);background:transparent;color:inherit;opacity:.75;margin-left:6px;border:1px solid #ffffff55;border-radius:4px;padding:0 5px}
 .ds .nbr-rate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:auto}
 .ds .nbr-rate button{height:44px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .ds .nbr-rate button:hover{border-color:var(--accent-line);background:var(--hover)}
@@ -3583,7 +3583,7 @@ button.rsum-i:hover{background:var(--hover);color:var(--text)}
 .ds .txbar>button[aria-pressed=true] b,.ds .txbar>button[aria-pressed=true]>svg{color:var(--accent)}
 .ds .txb-m{flex:1 1 200px}
 .ds .txb-m>svg:last-child{margin-left:auto;color:var(--text-3)}
-@media (max-width:760px){.ds .txbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px 2px}.ds .txbar>button{flex:0 0 auto}}
+@media (max-width:760px){.ds .txbar{display:none}}   /* phones pick the operation from the Operation list above (.mpick) */
 /* news story */
 .ds .story-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 14px;font-size:calc(13px * var(--ts,1));color:var(--text-3)}
 .ds .story-m .src{font-weight:600;color:var(--text-2)}

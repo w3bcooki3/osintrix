@@ -1376,7 +1376,7 @@ test('threat intel overview: the four findings are worked out from the stories, 
   const errors = await open(page, '#/feeds');
   await expect(page.locator('[data-act=itab][data-v=over]')).toHaveAttribute('aria-selected', 'true');                 // the Overview opens first
   const tk = page.locator('.tio-tk');
-  await expect(tk.nth(0)).toContainText('no products listed');                                                           // an empty stack says so — no invented products
+  await expect(tk.nth(0)).toContainText(/0\s*products listed/);                                                           // an empty stack says so — no invented products
   await page.evaluate(() => { DB.intel.stack = [{ vendor: 'Palo Alto Networks', product: '' }, { vendor: 'Fortinet', product: '' }]; mutate('stack'); renderMain(); });
   await expect(tk.nth(0).locator('.v')).toHaveText(/^2/); await expect(tk.nth(0)).toContainText('PAN-OS'); await expect(tk.nth(0)).toContainText('FortiOS');
   // indicators in the evidence: the sample stories name 203.0.113.47 etc., which Op Lantern holds

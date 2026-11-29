@@ -11,7 +11,7 @@ document.addEventListener('mouseover', ev => { let e = ev.target; for(let k = 0;
     const s = getComputedStyle(e), cut = (s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) || (s.webkitLineClamp && s.webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 2);
     if(cut){ const t = e.textContent.replace(/\s+/g, ' ').trim(); if(t) e.title = t.length > 600 ? t.slice(0, 600) + '…' : t; return; } } }, {passive:true});
 /* strips of tabs or buttons wider than their box scroll sideways with a soft edge */
-const X_STRIPS = '[role=tablist], .tabs, .seg, .tsets, .tchp, [class$="-tabs"], [class*="-tabs "]';
+const X_STRIPS = '[role=tablist], .tabs, .seg, .tsets, .tchp, .hx2-pop, [class$="-tabs"], [class*="-tabs "]';
 function markStrips(root){ for(const e of (root || document).querySelectorAll(X_STRIPS)){ const over = e.scrollWidth > e.clientWidth + 4 && e.clientHeight < 90;
     e.classList.toggle('x-more', over); if(over){ e.classList.toggle('x-left', e.scrollLeft > 4 && e.scrollLeft + e.clientWidth < e.scrollWidth - 4); e.classList.toggle('x-end', e.scrollLeft + e.clientWidth >= e.scrollWidth - 4); if(!e._xs){ e._xs = 1; e.addEventListener('scroll', () => markStrips(e.parentElement), {passive:true}); } } } }
 let markT = 0; const markSoon = () => { cancelAnimationFrame(markT); markT = requestAnimationFrame(() => markStrips($('main'))); };

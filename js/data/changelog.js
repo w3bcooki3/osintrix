@@ -4,6 +4,42 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "1.97",
+  "name": "Polish",
+  "date": "2026-11-29",
+  "summary": "A pass over every screen on desktop and phone, in both themes: what looked wrong is fixed, and imported post times no longer stretch a case to today.",
+  "changes": [
+    {
+      "type": "fixed",
+      "text": "Post times imported for Active hours, from a chat export or a pasted list, are placed on the timeline when the posts start, not at the moment of import. Before, they stretched the case's span — on the Overview, the timeline and the report's bottom line — to the day they were added."
+    },
+    {
+      "type": "fixed",
+      "text": "Decoder on a phone: the Operation list is the only picker; the desktop row of operation buttons no longer runs off the edge under it."
+    },
+    {
+      "type": "fixed",
+      "text": "Reference on a phone: “worth a look” stays on one line, and the arrow-key hint, which means nothing on a touch screen, is left out."
+    },
+    {
+      "type": "fixed",
+      "text": "Help on a phone: the Popular questions row fades at the edge like the other rows that scroll sideways."
+    },
+    {
+      "type": "fixed",
+      "text": "Threat Intel: an empty stack reads 0 products listed, like the other tiles, instead of a lone dash."
+    },
+    {
+      "type": "fixed",
+      "text": "Dashboard: “1 feed item mentions your entities”."
+    },
+    {
+      "type": "fixed",
+      "text": "Domains & addresses: a row with no source record no longer has an empty button in its last column. The Toolbox's Import and Add tool buttons keep their names for screen readers on a phone, where only their icons show."
+    }
+  ]
+},
+{
   "version": "1.96",
   "name": "In short, everywhere",
   "date": "2026-11-29",

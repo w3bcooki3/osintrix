@@ -168,9 +168,9 @@ function hrSave(P, name){
   const c = theCase(), who = [], at = new Map(), t = [];
   for(const p of P.posts){ let i = at.get(p.who); if(i == null){ i = who.length; who.push(p.who); at.set(p.who, i); } t.push([i, p.t]); }
   const counts = who.map((w, i) => [w || '(no name)', t.filter(x => x[0] === i).length]).sort((a, b) => b[1] - a[1]);
-  const span = [Math.min(...t.map(x => x[1])), Math.max(...t.map(x => x[1]))];
+  const span = t.reduce((s, x) => [Math.min(s[0], x[1]), Math.max(s[1], x[1])], [Infinity, -Infinity]);   // reduce: a spread of a 100k-post export overflows the stack
   const body = `${P.fmt}${name ? ' — ' + name : ''}: ${P.posts.length.toLocaleString()} post times, ${E.fmtFull(span[0], 'UTC').slice(0, 10)} to ${E.fmtFull(span[1], 'UTC').slice(0, 10)} (UTC).\n` + counts.slice(0, 50).map(([w, n]) => `${w}: ${n}`).join('\n');
-  const r = {id:uid('r'), caseId:c.id, type:'evidence', title:`Post times — ${P.fmt}${name ? ' (' + name.slice(0, 60) + ')' : ''}`, body, tsRaw:new Date().toISOString(), tsZone:'explicit', ts:Date.now(), source:'posts:' + P.fmt, host:'', tags:['post-times'], ents:extractRich(body), answer:'', addedBy:'You', addedAt:Date.now(), hash:'', hours:{fmt:P.fmt, who, t, unzoned:P.unzoned || 0}};
+  const r = {id:uid('r'), caseId:c.id, type:'evidence', title:`Post times — ${P.fmt}${name ? ' (' + name.slice(0, 60) + ')' : ''}`, body, tsRaw:new Date(span[0]).toISOString(), tsZone:'explicit', ts:span[0], source:'posts:' + P.fmt, host:'', tags:['post-times'], ents:extractRich(body), answer:'', addedBy:'You', addedAt:Date.now(), hash:'', hours:{fmt:P.fmt, who, t, unzoned:P.unzoned || 0}};
   DB.records.push(r); mutate('added post times'); if(typeof hashRecords === 'function') hashRecords(); renderMain();
   toast(`${P.posts.length.toLocaleString()} post times from ${P.fmt} added${counts.length > 1 ? ' — ' + counts.length + ' people' : ''}`);
 }

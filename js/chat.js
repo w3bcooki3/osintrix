@@ -54,7 +54,8 @@ function chatRecords(P, cid, fname){
     let si = -1; if(m.fwd){ const sk = m.fwdId || 'name:' + m.fwd.toLowerCase(); si = sAt.get(sk); if(si == null){ si = srcs.length; srcs.push([m.fwdId, m.fwd]); sAt.set(sk, si); } }
     for(const l of m.links || []) links[l] = (links[l] || 0) + 1;
     return [m.t, ai, si, chatFp(m.text)]; });
-  recs.push(base({title:`Post times — ${P.app} (${P.chat.slice(0, 60)})`, body:hb + (fname ? '\nFile: ' + fname : ''), tsRaw:new Date().toISOString(), ts:now, source:'posts:' + P.app + ' export', tags:['post-times'], ents:[], hours:{fmt:P.app + ' export', who, t, unzoned:0},
+  const t0 = t.reduce((m, x) => x[1] < m ? x[1] : m, Infinity), at0 = Number.isFinite(t0) ? t0 : now;   // when the posts start, not when they were imported
+  recs.push(base({title:`Post times — ${P.app} (${P.chat.slice(0, 60)})`, body:hb + (fname ? '\nFile: ' + fname : ''), tsRaw:new Date(at0).toISOString(), ts:at0, source:'posts:' + P.app + ' export', tags:['post-times'], ents:[], hours:{fmt:P.app + ' export', who, t, unzoned:0},
     chatnet:{app:P.app, chat:P.chat, cid:P.cid, kind:P.kind, authors:aIds, srcs, msgs:net, links}}));
   return {recs, authors:authors.length, skipped:Math.max(0, authors.length - CHAT_MAX_AUTH)};
 }

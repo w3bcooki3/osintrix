@@ -469,6 +469,7 @@ html[data-theme=dark] .hx2-l,html[data-theme=light] .hx2-d{display:none}
   .rf2-r em{font-size:0;width:7px;height:7px;border-radius:50%;background:var(--amber)}
   .rf2-tb{flex-wrap:wrap}
   .rf2-stat div{padding-right:14px;margin-right:14px}.rf2-stat div:nth-child(2){display:none}
+  .rf2-stat small{white-space:nowrap} .ds .rf2-stat .rf2-keys,.rf2-stat .rf2-keys{display:none}   /* arrow keys mean nothing on a phone */
   .rf2-body{padding-top:12px}
 }
 
