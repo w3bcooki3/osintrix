@@ -1374,8 +1374,8 @@ test('saving from a tool: the ▾ beside “Save to <case>” picks the case, an
 });
 
 test('threat intel overview: the four findings are worked out from the stories, the cases, the stack and the rules, and every link goes where it says', async ({ page }) => {
-  const errors = await open(page, '#/feeds');
-  await expect(page.locator('[data-act=itab][data-v=over]')).toHaveAttribute('aria-selected', 'true');                 // the Overview opens first
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
+  await expect(page.locator('[data-act=itab][data-v=over]')).toHaveAttribute('aria-selected', 'true');
   const tk = page.locator('.tio-tk');
   await expect(tk.nth(0)).toContainText(/0\s*products listed/);                                                           // an empty stack says so — no invented products
   await page.evaluate(() => { DB.intel.stack = [{ vendor: 'Palo Alto Networks', product: '' }, { vendor: 'Fortinet', product: '' }]; mutate('stack'); renderMain(); });
@@ -1406,7 +1406,7 @@ test('threat intel overview: the four findings are worked out from the stories, 
 });
 
 test('threat intel story panel: why it matters first, the source summary, previous / next and J / K through the list, no link when the story has none', async ({ page }) => {
-  const errors = await open(page, '#/feeds');
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
   await page.evaluate(() => { DB.intel.stack = [{ vendor: 'Palo Alto Networks', product: '' }]; mutate('stack'); renderMain(); });
   await page.click('.tio-tbl tbody tr:has-text("PAN-OS GlobalProtect")');
   const P = page.locator('#insp');
