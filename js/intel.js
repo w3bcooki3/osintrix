@@ -109,7 +109,9 @@ const ITABS = [['over','Overview','layout-dashboard'], ['feed','News','newspaper
 function viewIntel(){
   ensureIntel();
   if(!CTI.iocs){ ctiLoad().then(() => { if(UI.route.area === 'feeds') renderMain(); }); }
-  const tab = ITABS.some(t => t[0] === UI.itab) ? UI.itab : 'over', live = !!DB.prefs.liveFeeds, last = DB.prefs.lastFeedRefresh;
+  const tab = ITABS.some(t => t[0] === UI.itab) ? UI.itab : 'feed', live = !!DB.prefs.liveFeeds, last = DB.prefs.lastFeedRefresh;
+  /* News opens first; with live feeds on, it fetches what is new by itself (at most every ten minutes) */
+  if(tab === 'feed' && live && !intelBusy && Date.now() - Math.max(last || 0, refreshFeeds.auto || 0) > 6e5){ refreshFeeds.auto = Date.now(); setTimeout(() => { if(UI.route.area === 'feeds' && (UI.itab || 'feed') === 'feed') refreshFeeds(); }, 0); }
   const onN = DB.intel.sources.filter(s => s.on).length + (live ? DB.feedSources.filter(s => s.on).length : 0), hits = CTI.iocs ? ctiIocHits().length : 0;
   const unread = DB.feed.filter(f => triage(f) === 'new').length;
   const kevNew = CTI.kev ? [...CTI.kev.values()].filter(k => Date.parse(k.added) > Date.now() - 7 * 864e5).length : 0;
