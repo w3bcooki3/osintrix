@@ -114,6 +114,7 @@ test('links to a case and an indicator from a page open them; indicators already
   await page.click('.nb3-tree [data-act=nbwGraph]');
   await expect(page.locator('#nbgSvg')).toBeVisible();
   await page.selectOption('#nbgBook', { label: 'AD course' });
+  await page.uncheck('#nbgExt');                                             // 2.1: cases, evidence and indicators show by default
   await expect(page.locator('.nbg-st')).toContainText('3 pages');
   await expect(page.locator('.nbg-st')).toContainText('1 link');
   await expect(page.locator('.nbg-n.cur')).toHaveAttribute('data-id', 'page:' + P.a);
