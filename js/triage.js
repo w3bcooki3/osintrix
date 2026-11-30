@@ -29,7 +29,7 @@ function fileTriage(r){
   const name = r.name || '', low = name.toLowerCase(), ext = r.ext || '', T = r.type || {};
   /* names and types */
   if(/\.(pdf|docx?|xlsx?|txt|jpe?g|png|mp4|zip)\.(exe|scr|lnk|js|jse|vbs|hta|bat|cmd|ps1|com|pif)$/i.test(name)) add(25, 'Double extension “' + name.split('.').slice(-2).join('.') + '” — made to look like a document');
-  if(/[‮‏]/.test(name)) add(25, 'Right-to-left override character in the name — the extension is disguised');
+  if(/[\u202e\u200f]/.test(name)) add(25, 'Right-to-left override character in the name — the extension is disguised');
   if(r.mismatch) add(15, 'The extension .' + ext + ' does not match the content (' + T.name + ')');
   if(TRI_EXEC.test(T.ext || '')) add(T.ext === 'lnk' ? 14 : 10, (T.ext === 'lnk' ? 'Windows shortcut — a common way to launch commands from an email or ZIP' : 'Runs as a program (' + T.name + ')'));
   else if(TRI_RISKY_EXT.test(ext)) add(8, '.' + ext + ' files can run code when opened');
