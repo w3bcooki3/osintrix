@@ -1,0 +1,33 @@
+/* ==========================================================================
+   Small fixes since 2.0, kept apart from the big stylesheets
+   ========================================================================== */
+/* Playbooks: the answered steps say so quietly; the case is named once, above the steps */
+.pbx-in{margin:14px 0 0;font-size:calc(13px * var(--ts,1));color:var(--text-3)}
+.pbx-in a{color:var(--text);font-weight:560}
+.pbx-ans{display:inline-flex;align-items:center;gap:4px;align-self:start;margin-top:6px;font-size:calc(12px * var(--ts,1));color:var(--green);white-space:nowrap}
+@media (max-width:640px){.pbx-ans{grid-column:2;justify-self:start;margin-top:0}}
+
+/* Entities → Personas: cards as tall as what they hold, packed like a board instead of a row of equal heights */
+.ps-grid{display:block;columns:300px auto;column-gap:14px}
+.ps-grid>.ps-card{break-inside:avoid;margin:0 0 14px;width:100%;display:inline-flex}
+.ps-card footer{margin-top:4px}
+@media (max-width:760px){.ps-grid{columns:auto}}
+
+/* the details panel: the case picker sits level with "Add to … vault" */
+.ins-promote{margin-top:14px;display:flex}
+.ins-promote .ctsplit{flex:0 1 auto;min-width:0}
+
+/* Today: every reminder can be snoozed until tomorrow or dismissed */
+.td-acts{display:flex;gap:2px;align-items:center;flex:none}
+.td-acts .iconbtn{opacity:.55}
+.td-l li:hover .td-acts .iconbtn,.td-acts .iconbtn:focus-visible{opacity:1}
+.td-hid{margin:18px 0 0;font-size:calc(13px * var(--ts,1))}
+.td-hid .lnk{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font-weight:500}
+
+/* Vault: the views and categories stay in place while the entries scroll */
+.vault .vcats{position:sticky;top:0;align-self:start;max-height:calc(100vh - var(--top,56px) - 150px);overflow-y:auto;scrollbar-width:thin}
+
+/* Add to vault: the list of types scrolls inside the dialog; the title and close button stay put */
+.dlg:has(.typepick){display:flex;flex-direction:column;max-height:calc(100vh - 16vh)}
+.dlg .in.typepick{overflow-y:auto;min-height:0;scrollbar-width:thin}
+@media (max-width:760px){.dlg:has(.typepick){max-height:88vh}}
