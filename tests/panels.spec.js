@@ -5,7 +5,7 @@ const { open, noErrors } = require('./helpers');
 
 test('Threat Intel: a story panel is as tall as the story, the page behind it blurs, and a click there closes it', async ({ page }) => {
   await page.setViewportSize({ width: 1450, height: 1100 });
-  const errors = await open(page, '#/feeds');
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
   await page.locator('.tio-tbl tbody tr').first().click();
   await expect(page.locator('#insp.story')).toBeVisible();
   const r = await page.evaluate(() => { const i = $('insp').getBoundingClientRect(), f = document.querySelector('#insp .st-foot').getBoundingClientRect(), s = $('stScrim');
