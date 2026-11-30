@@ -46,17 +46,25 @@ function todayItems(){
     const days = Math.floor((now - last) / 864e5); if(days >= 7) add(1, 'hourglass', `${caseNm(c)} has been quiet for ${days} days`, c.name.split(' — ')[0] + ' is still marked active. Close it, or pick it back up.', {go:caseHash(c.id, 'overview'), l:'Open the case'}); }
   return {items:out.sort((a, b) => b.lvl - a.lvl), demo:!own.length};
 }
+/* reminders you set aside: dismissed ones stay away until what they say changes; snoozed ones come back tomorrow */
+const tdKey = x => x.t + '|' + (x.d || '');
+function tdHidden(){ const H = DB.prefs.tdHide || {}, now = Date.now(); let gone = false; for(const k of Object.keys(H)) if(H[k] && H[k] !== -1 && H[k] < now){ delete H[k]; gone = true; } if(gone) save(); return H; }
+function todayShown(){ const T = todayItems(), H = tdHidden(), keys = new Set(T.items.map(tdKey)); const shown = T.items.filter(x => !H[tdKey(x)]); const stale = Object.keys(H).filter(k => !keys.has(k)); if(stale.length){ stale.forEach(k => delete H[k]); save(); } return {T, shown, hidden:T.items.length - shown.length}; }
 function viewToday(){
-  const T = todayItems(), G = [[3, 'Now'], [2, 'Today'], [1, 'When you can']];
+  const V = todayShown(), T = {items:V.shown, demo:V.T.demo}, G = [[3, 'Now'], [2, 'Today'], [1, 'When you can']];
   const btn = a => a.act ? `<button class="btn sm" data-act="tdGo" data-v="${esc(JSON.stringify(a))}">${esc(a.l)}</button>` : `<a class="btn sm" href="${esc(a.go)}"${a.itab ? ` data-act="tdTab" data-v="${esc(a.itab)}"` : ''}>${esc(a.l)}</a>`;
   return `<div class="scroll"><div class="page">
     <div class="ph"><div><h1>Today</h1><div class="sub">${new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})} · ${T.items.length ? T.items.length + ' thing' + (T.items.length > 1 ? 's' : '') + ' waiting across your cases' : 'nothing waiting'}${T.demo ? ' · from the demo cases until you open your own' : ''}</div></div></div>
-    ${T.items.length ? G.map(([l, name]) => { const L = T.items.filter(x => x.lvl === l); return L.length ? `<h2 class="td-h">${name} <span class="t3">${L.length}</span></h2><ul class="td-l card">${L.map(x => `<li><span class="td-i l${l}">${ico(x.ic,'sm')}</span><div><b>${esc(x.t)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</div>${btn(x.act)}</li>`).join('')}</ul>` : ''; }).join('')
+    ${T.items.length ? G.map(([l, name]) => { const L = T.items.filter(x => x.lvl === l); return L.length ? `<h2 class="td-h">${name} <span class="t3">${L.length}</span></h2><ul class="td-l card">${L.map(x => `<li><span class="td-i l${l}">${ico(x.ic,'sm')}</span><div><b>${esc(x.t)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</div><span class="td-acts">${btn(x.act)}<button class="iconbtn" data-act="tdSnooze" data-v="${esc(tdKey(x))}" aria-label="Snooze until tomorrow" title="Snooze until tomorrow">${ico('clock','sm')}</button><button class="iconbtn" data-act="tdHide" data-v="${esc(tdKey(x))}" aria-label="Dismiss" title="Dismiss — it comes back only if it changes">${ico('x','sm')}</button></span></li>`).join('')}</ul>` : ''; }).join('')
       : empty('check', 'Nothing waiting', 'No alerts, nothing due, no unjudged hits and no open questions. Good time to back up, or to pick a case and dig deeper.')}
+    ${V.hidden ? `<p class="t3 td-hid">${V.hidden} reminder${V.hidden > 1 ? 's' : ''} set aside · <button class="lnk" data-act="tdUnhide">Show ${V.hidden > 1 ? 'them' : 'it'} again</button></p>` : ''}
   </div></div>`;
 }
-const todayCount = () => { try{ return todayItems().items.filter(x => x.lvl >= 2).length || null; }catch(e){ return null; } };
+const todayCount = () => { try{ return todayShown().shown.filter(x => x.lvl >= 2).length || null; }catch(e){ return null; } };
 const TD_ACTS = {
   tdGo:(id, v) => { let a; try{ a = JSON.parse(v); }catch(e){ return; } if(a.caseId) DB.active = a.caseId; if(a.caseId) go(caseHash(a.caseId, 'entities')); setTimeout(() => clickAct(a.act, a.id || ''), a.caseId ? 120 : 0); },
   tdTab:(id, v) => { UI.itab = v; },
+  tdHide:(id, v) => { (DB.prefs.tdHide = DB.prefs.tdHide || {})[v] = -1; save(); renderAll(); toast('Dismissed — it comes back only if it changes', 'Undo', () => { delete DB.prefs.tdHide[v]; save(); renderAll(); }); },
+  tdSnooze:(id, v) => { const t = new Date(); t.setHours(24, 0, 0, 0); (DB.prefs.tdHide = DB.prefs.tdHide || {})[v] = t.getTime() + 6 * 36e5; save(); renderAll(); toast('Snoozed until tomorrow morning', 'Undo', () => { delete DB.prefs.tdHide[v]; save(); renderAll(); }); },
+  tdUnhide:() => { DB.prefs.tdHide = {}; save(); renderAll(); },
 };
