@@ -2,6 +2,27 @@
 
 All notable changes to OSINTrix, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com); this file is generated from `js/data/changelog.js` by `tools/changelog.py`.
 
+## [2.1] — Explorer (2026-11-30)
+
+_A new way to read the timeline: pick any time range, drag across a chart, and read the case as episodes, days and bursts — one line per event, with insights worked out from what is in view._
+
+### Added
+- Timeline → Explorer: the timed records of a case as episodes (split by long silences), days and bursts of activity, each burst named by the attack steps or the kind of activity in it. One line per event — time, the gap since the one before, source, host, what it says and its entities. Repeats fold into one line (“×24 machine-account logons, every 15 min”); routine bursts start closed. Once chosen, Explorer is what the timeline opens with.
+- Time ranges: All, the last 1 hour, 24 hours, 7 or 30 days (and 15 minutes to a year), ending at the case’s latest event, now, or the selected event; an exact From / To in your time zone; earlier, later and zoom out ([ ] and −); “this day only” on every day; and “what happened around it” (± 5 minutes, 1 hour, 1 day) for the selected event. The chart above the list sizes its bars to the range, squeezes long empty stretches into a labelled gap, and takes a drag to pick a range or a click to zoom in; a thin strip shows the whole case.
+- Insights beside the list, from what is in the range and the search: password guessing that worked, how long an attacker was active and through which steps, logs cleared, files taken and by how many addresses, ways back in left behind, regular call-home traffic, values seen again episodes apart, the money trail and your findings. Click one to list only its events. The search gains sev: (finding, flagged, note) and stage: (an attack step).
+- Today: every reminder can be snoozed until tomorrow or dismissed (with Undo). A dismissed reminder comes back only when what it says changes; “Show them again” brings back everything set aside.
+
+### Changed
+- Large cases stay smooth in Explorer: the range is found without scanning, records are labelled once per change, long bursts come 200 rows at a time and only the rows near the screen are drawn.
+- Playbooks: the steps no longer repeat “Open in <case>” on every line — the case is named once above them, and answered steps say so quietly.
+- Threat Intel opens on News, and with live feeds on, News fetches what is new by itself when you open it (at most every ten minutes) — no need to press Refresh.
+- Entities → Personas: each card is as tall as what it holds, and the cards pack together like a board instead of stretching to the tallest in the row.
+- README: shorter — what it does, privacy, how to run it and the release steps.
+
+### Fixed
+- The case picker beside “Add to … vault” in the details panel sat higher than the button; it is level again.
+- Vault: the views and categories on the left stay in place while the entries scroll. Add to vault: the list of types scrolls inside the dialog instead of the whole dialog moving.
+
 ## [2.0] — Follow the circle (2026-11-30)
 
 _Follower lists from Instagram, TikTok and X downloads set side by side, a bookmark that sends any page to Capture, and a changed bank account or wallet on a saved page called out first._
