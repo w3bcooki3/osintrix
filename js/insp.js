@@ -87,7 +87,7 @@ function inspEnt(id){
   return ihead('Indicator') + `<div class="ibody"><div style="display:flex;gap:14px;align-items:flex-start">${kindBadge(k,'lg')}<div style="min-width:0"><div class="t3" style="font-size:calc(13px * var(--ts,1))">${esc(E.LABEL[k] || k)} · extracted</div><h2 class="mono" style="font-size:calc(16px * var(--ts,1));font-weight:600;overflow-wrap:anywhere">${esc(v)}</h2>
     ${m ? `<div style="font-size:calc(13px * var(--ts,1));margin-top:3px;color:${m.hot ? 'var(--amber)' : 'var(--text-3)'}">${esc(m.t)}</div>` : ''}<div class="cxts">${ctxChips(k, v)}</div></div></div>
     <div class="wrap" style="margin-top:14px"><button class="btn sm${isWatched(id) ? ' on' : ''}" data-act="watch" data-id="${esc(id)}">${ico(isWatched(id) ? 'eye-off' : 'eye','sm')}${isWatched(id) ? 'Unwatch' : 'Watch'}</button></div>
-    ${canVault && !derive().byKey.has(id) ? `<button class="btn primary sm" data-act="promote" data-id="${esc(id)}" style="margin-top:14px">${ico('plus','sm')}Add to ${esc(caseNm(theCase()))} vault</button>${casePick()}` : ''}
+    ${canVault && !derive().byKey.has(id) ? `<div class="ins-promote"><button class="btn primary sm" data-act="promote" data-id="${esc(id)}">${ico('plus','sm')}Add to ${esc(caseNm(theCase()))} vault</button>${casePick()}</div>` : ''}
     ${typeof ipfSection === 'function' ? ipfSection(k, v) : ''}
     ${typeof chSection === 'function' ? chSection(k, v) : ''}
     ${typeof lkInspSection === 'function' ? lkInspSection(k, v) : ''}
@@ -127,7 +127,7 @@ function entryDlg(edit, pre){
 function paintEntryDlg(){
   const d = entryDraft, t = d.type ? TYPES[d.type] : null;
   if(!t){
-    openDlg(dhead('Add to vault') + `<div class="in"><p class="t2" style="margin:0 0 16px">What are you adding?</p>
+    openDlg(dhead('Add to vault') + `<div class="in typepick"><p class="t2" style="margin:0 0 16px">What are you adding?</p>
       ${GROUPS.map(([g, l,, col]) => `<div class="caps" style="margin:14px 0 8px">${l}</div><div class="typegrid">${TYPE_LIST.filter(x => x[3] === g).map(([id, lab]) => `<button type="button" data-act="pickType" data-v="${id}">${tbadge(id,'sm')}${esc(lab)}</button>`).join('')}</div>`).join('')}</div>`, true);
     return;
   }
