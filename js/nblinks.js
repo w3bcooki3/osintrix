@@ -191,71 +191,126 @@ function nbwBind(ed){
 }
 
 /* ---------- graph of pages ---------- */
+/* ---------- the page graph, the Obsidian way ----------
+   Every page is a dot sized by how many links it has, coloured by its notebook; cases, vault entries, evidence and
+   indicators that pages link to are dots of their own colour, and a link to a page not created yet is a hollow dot.
+   The layout settles before it is drawn, so it opens calm; drag a dot and its neighbours follow, the way a web of
+   strings would. Hover lights a dot's neighbours; type to find pages; open it from a page to see only what is around
+   that page, one to three links out. The legend turns groups on and off. */
+const NBW_GK = {case:['Cases', 'var(--text)'], entry:['Vault entries', '#7c3aed'], record:['Evidence', '#64748b'], ent:['Indicators', '#0284c7'], note:['Notes', '#b45309'], rule:['Detections', '#be185d'], playbook:['Playbooks', '#65a30d'], new:['Not created yet', '#94a3b8']};
+function nbwG(){ const G = UI.nbg || (UI.nbg = {}); if(G.ext === undefined) G.ext = true; if(G.orph === undefined) G.orph = true; if(!G.book) G.book = 'all'; if(!G.hide) G.hide = []; if(!G.depth) G.depth = 2; if(G.q === undefined) G.q = ''; return G; }
 function nbwGraphData(){
-  const G = UI.nbg || (UI.nbg = {book:'all', ext:false, orph:true});
+  const G = nbwG(), hide = new Set(G.hide);
   const pages = DB.nb.pages.filter(p => G.book === 'all' || (nbBookOfPage(p) || {}).id === G.book);
   const ids = new Set(pages.map(p => p.id)), nodes = new Map(), edges = new Map();
-  for(const p of pages){ const b = nbBookOfPage(p); nodes.set('page:' + p.id, {id:'page:' + p.id, t:p.title || 'Untitled', page:true, color:nbColor(b && b.color), book:b ? b.name : '', deg:0}); }
-  for(const p of pages) for(const l of nbwOut(p)){ const w = nbwParse(l.v); if(!w) continue;
-    if(w.k === 'page' && !ids.has(w.id)) continue;
-    if(w.k !== 'page'){ if(!G.ext && w.k !== 'new') continue; if(!nodes.has(l.v)){ const T = nbwTarget(l.v); nodes.set(l.v, {id:l.v, t:T.title, page:false, miss:!T.ok || w.k === 'new', icon:T.kind, deg:0}); } }
-    const a = 'page:' + p.id, key = a < l.v ? a + '|' + l.v : l.v + '|' + a; if(a === l.v || edges.has(key)) continue; edges.set(key, {a, b:l.v}); nodes.get(a).deg++; nodes.get(l.v).deg++; }
+  for(const p of pages){ const b = nbBookOfPage(p), g = b ? b.id : 'nb-none'; if(hide.has(g)) continue;
+    nodes.set('page:' + p.id, {id:'page:' + p.id, t:p.title || 'Untitled', page:true, color:nbColor(b && b.color), g, book:b ? b.name : '', deg:0}); }
+  for(const p of pages){ const a = 'page:' + p.id; if(!nodes.has(a)) continue;
+    for(const l of nbwOut(p)){ const w = nbwParse(l.v); if(!w) continue;
+      if(w.k === 'page' && (!ids.has(w.id) || !nodes.has(l.v))) continue;
+      if(w.k !== 'page'){ if(!G.ext && w.k !== 'new') continue; if(hide.has(w.k)) continue;
+        if(!nodes.has(l.v)){ const T = nbwTarget(l.v), k = w.k === 'new' && T.ok ? 'page' : w.k;
+          if(k === 'page'){ const tid = 'page:' + T.id; if(!nodes.has(tid)) continue; const key = a < tid ? a + '|' + tid : tid + '|' + a; if(a !== tid && !edges.has(key)){ edges.set(key, {a, b:tid}); nodes.get(a).deg++; nodes.get(tid).deg++; } continue; }
+          const bad = w.k === 'ent' && typeof verdictOf === 'function' && verdictOf(w.id) === 'malicious';
+          nodes.set(l.v, {id:l.v, t:T.title, page:false, kind:w.k, g:w.k, miss:!T.ok || w.k === 'new', icon:T.kind, color:bad ? 'var(--red)' : NBW_GK[w.k][1], deg:0}); } }
+      const key = a < l.v ? a + '|' + l.v : l.v + '|' + a; if(a === l.v || edges.has(key)) continue; edges.set(key, {a, b:l.v}); nodes.get(a).deg++; nodes.get(l.v).deg++; } }
+  let E = [...edges.values()].filter(e => nodes.has(e.a) && nodes.has(e.b));
+  /* around one page: only what is within one to three links of it */
+  if(G.local && UI.nbgFocus && nodes.has(UI.nbgFocus)){ const adj = new Map(); for(const e of E){ (adj.get(e.a) || adj.set(e.a, []).get(e.a)).push(e.b); (adj.get(e.b) || adj.set(e.b, []).get(e.b)).push(e.a); }
+    const keep = new Set([UI.nbgFocus]); let ring = [UI.nbgFocus]; for(let d = 0; d < G.depth; d++){ const nx = []; for(const x of ring) for(const y of adj.get(x) || []) if(!keep.has(y)){ keep.add(y); nx.push(y); } ring = nx; }
+    for(const k of [...nodes.keys()]) if(!keep.has(k)) nodes.delete(k); E = E.filter(e => nodes.has(e.a) && nodes.has(e.b)); }
+  const orphans = [...nodes.values()].filter(n => !n.deg && n.page).length;
   if(!G.orph) for(const [k, n] of nodes) if(!n.deg) nodes.delete(k);
-  return {nodes:[...nodes.values()], edges:[...edges.values()].filter(e => nodes.has(e.a) && nodes.has(e.b))};
+  return {nodes:[...nodes.values()], edges:E, orphans};
+}
+/* forces: dots push each other apart, links pull like springs, everything drifts to the middle (pages with no links a
+   little more, so they ring the web instead of flying off), and nothing sits on another dot's label */
+const nbwR = x => (x.page ? 5 : 4.5) + Math.min(11, Math.sqrt(x.deg) * 2.4);
+function nbwTick(N, E2, alpha, K = 105){
+  const n = N.length, fx = new Float64Array(n), fy = new Float64Array(n);
+  for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){ let dx = N[i].x - N[j].x, dy = N[i].y - N[j].y, d2 = dx * dx + dy * dy || .01; if(d2 > 640000) continue;
+    let f = K * K * 1.35 / d2; const min = nbwR(N[i]) + nbwR(N[j]) + 34; if(d2 < min * min) f += (min - Math.sqrt(d2)) * .6 / Math.sqrt(d2);
+    fx[i] += dx * f; fy[i] += dy * f; fx[j] -= dx * f; fy[j] -= dy * f; }
+  for(const [i, j] of E2){ const dx = N[i].x - N[j].x, dy = N[i].y - N[j].y, d = Math.sqrt(dx * dx + dy * dy) || .01, f = (d - K) / d * .45; fx[i] -= dx * f; fy[i] -= dy * f; fx[j] += dx * f; fy[j] += dy * f; }
+  let moved = 0;
+  for(let i = 0; i < n; i++){ const g = N[i].deg ? .028 : .07; fx[i] -= N[i].x * g; fy[i] -= N[i].y * g; if(N[i].fixed) continue;
+    const m = Math.sqrt(fx[i] * fx[i] + fy[i] * fy[i]) || 1, s = Math.min(m, 40 * alpha + 1.5) / m; N[i].x += fx[i] * s; N[i].y += fy[i] * s; moved += m * s; }
+  return moved / Math.max(1, n);
 }
 function nbwLayout(D){
   const N = D.nodes, n = N.length, at = new Map(N.map((x, i) => [x.id, i])), seed = s => { let h = 2166136261; for(let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
-  N.forEach((x, i) => { const a = seed(x.id) * Math.PI * 2, r = 60 + 220 * Math.sqrt((i + 1) / (n + 1)); x.x = Math.cos(a) * r; x.y = Math.sin(a) * r; });
-  const E2 = D.edges.map(e => [at.get(e.a), at.get(e.b)]), iters = n > 400 ? 80 : n > 150 ? 160 : 300, K = 70;
-  for(let it = 0; it < iters; it++){ const t = 1 - it / iters, fx = new Float64Array(n), fy = new Float64Array(n);
-    for(let i = 0; i < n; i++) for(let j = i + 1; j < n; j++){ let dx = N[i].x - N[j].x, dy = N[i].y - N[j].y, d2 = dx * dx + dy * dy || .01; if(d2 > 250000) continue; const f = K * K / d2; fx[i] += dx * f; fy[i] += dy * f; fx[j] -= dx * f; fy[j] -= dy * f; }
-    for(const [i, j] of E2){ const dx = N[i].x - N[j].x, dy = N[i].y - N[j].y, d = Math.sqrt(dx * dx + dy * dy) || .01, f = (d - K) / d * .5; fx[i] -= dx * f; fy[i] -= dy * f; fx[j] += dx * f; fy[j] += dy * f; }
-    for(let i = 0; i < n; i++){ fx[i] -= N[i].x * .06; fy[i] -= N[i].y * .06; const m = Math.sqrt(fx[i] * fx[i] + fy[i] * fy[i]) || 1, s = Math.min(m, 40 * t + 2) / m; N[i].x += fx[i] * s; N[i].y += fy[i] * s; } }
+  N.forEach((x, i) => { const a = seed(x.id) * Math.PI * 2, r = (x.deg ? 60 : 260) + 260 * Math.sqrt((i + 1) / (n + 1)); x.x = Math.cos(a) * r; x.y = Math.sin(a) * r; });
+  D.E2 = D.edges.map(e => [at.get(e.a), at.get(e.b)]); D.at = at;
+  const iters = n > 400 ? 90 : n > 150 ? 180 : 320;
+  for(let it = 0; it < iters; it++) nbwTick(N, D.E2, 1 - it / iters);
 }
 function nbwGraphView(){
-  const G = UI.nbg || (UI.nbg = {book:'all', ext:false, orph:true}), D = nbwGraphData(); nbwLayout(D); UI.nbgD = D;
+  const G = nbwG(), D = nbwGraphData(); nbwLayout(D); UI.nbgD = D;
   const focus = UI.nbgFocus, nb = new Set(); if(focus) for(const e of D.edges){ if(e.a === focus) nb.add(e.b); if(e.b === focus) nb.add(e.a); }
   const pos = new Map(D.nodes.map(x => [x.id, x])), xs = D.nodes.map(x => x.x), ys = D.nodes.map(x => x.y);
-  const px = 150, py = 70, x0 = Math.min(0, ...xs) - px, y0 = Math.min(0, ...ys) - py, w = Math.max(...xs, 0) - x0 + px, h = Math.max(...ys, 0) - y0 + py;   // room for the labels
-  const npages = D.nodes.filter(x => x.page).length;
-  const svg = D.nodes.length ? `<svg id="nbgSvg" class="nbg-svg" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Graph of ${npages} pages and ${D.edges.length} links"><g id="nbgG">
-      ${D.edges.map(e => { const a = pos.get(e.a), b = pos.get(e.b); return `<line data-a="${esc(e.a)}" data-b="${esc(e.b)}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"${focus && (e.a === focus || e.b === focus) ? ' class="on"' : ''}/>`; }).join('')}
-      ${D.nodes.map(x => { const r = (x.page ? 5 : 4) + Math.min(10, Math.sqrt(x.deg) * 2.2);
-        return `<g class="nbg-n${x.page ? '' : ' ext'}${x.miss ? ' miss' : ''}${x.id === focus ? ' cur' : nb.has(x.id) ? ' nb' : ''}" data-id="${esc(x.id)}" transform="translate(${x.x.toFixed(1)} ${x.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc((x.page ? 'Page ' : (x.icon || '') + ' ') + x.t)}">
-          <g class="nbg-d">${x.page ? `<circle r="${r.toFixed(1)}" style="fill:${x.color}"/>` : `<rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="3"/>`}<text y="${r.toFixed(1)}" dy="1.25em">${esc(x.t.length > 34 ? x.t.slice(0, 33) + '…' : x.t)}</text></g></g>`; }).join('')}
+  const px = 160, py = 80, x0 = Math.min(0, ...xs) - px, y0 = Math.min(0, ...ys) - py, w = Math.max(...xs, 0) - x0 + px, h = Math.max(...ys, 0) - y0 + py;
+  const npages = D.nodes.filter(x => x.page).length, q = String(G.q || '').trim().toLowerCase();
+  const fromPage = UI.nbgFrom && nbPage(UI.nbgFrom);
+  const svg = D.nodes.length ? `<svg id="nbgSvg" class="nbg-svg${q ? ' q' : ''}" viewBox="${x0} ${y0} ${w} ${h}" role="img" aria-label="Graph of ${npages} pages and ${D.edges.length} links"><g id="nbgG">
+      <g class="nbg-ls">${D.edges.map(e => { const a = pos.get(e.a), b = pos.get(e.b); return `<line data-a="${esc(e.a)}" data-b="${esc(e.b)}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"${focus && (e.a === focus || e.b === focus) ? ' class="on"' : ''}/>`; }).join('')}</g>
+      ${D.nodes.map(x => { const r = nbwR(x), hit = q && x.t.toLowerCase().includes(q);
+        return `<g class="nbg-n${x.page ? '' : ' ext'}${x.miss ? ' miss' : ''}${x.deg >= 3 || x.id === focus ? ' hub' : ''}${hit ? ' hit' : ''}${x.id === focus ? ' cur' : nb.has(x.id) ? ' nb' : ''}" data-id="${esc(x.id)}" transform="translate(${x.x.toFixed(1)} ${x.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc((x.page ? 'Page ' : (x.icon || '') + ' ') + x.t + ' · ' + x.deg + ' link' + (x.deg === 1 ? '' : 's'))}">
+          <g class="nbg-d"><circle r="${r.toFixed(1)}" style="--c:${x.color}"/><text y="${r.toFixed(1)}" dy="1.3em">${esc(x.t.length > 34 ? x.t.slice(0, 33) + '…' : x.t)}</text></g></g>`; }).join('')}
     </g></svg>` : '';
+  /* legend: notebooks, then the kinds of thing pages link to; each one turns on and off */
+  const hide = new Set(G.hide), books = DB.nb.books.filter(b => G.book === 'all' || b.id === G.book);
+  const kinds = G.ext ? Object.keys(NBW_GK).filter(k => DB.nb.pages.some(p => nbwOut(p).some(l => (nbwParse(l.v) || {}).k === k))) : [];
+  const legend = `<div class="nbg-lg" role="group" aria-label="Show or hide groups">${books.map(b => `<button data-act="nbwHide" data-v="${b.id}" aria-pressed="${!hide.has(b.id)}"><i style="--c:${nbColor(b.color)}"></i>${esc(b.name)}</button>`).join('')}
+    ${kinds.length ? `<span class="sep"></span>${kinds.map(k => `<button data-act="nbwHide" data-v="${k}" aria-pressed="${!hide.has(k)}"><i class="${k === 'new' ? 'hol' : ''}" style="--c:${NBW_GK[k][1]}"></i>${NBW_GK[k][0]}</button>`).join('')}` : ''}</div>`;
   return `<div class="nbg3" id="nbGraph">
-    <div class="nbg-h"><button class="btn sm" data-act="nbwBack">${ico('arrow-left','sm')}Back</button><h1>Graph</h1><span class="nbg-st">${npages} page${npages === 1 ? '' : 's'} · ${D.edges.length} link${D.edges.length === 1 ? '' : 's'}</span><span class="sp"></span>
+    <div class="nbg-h"><button class="btn sm" data-act="nbwBack">${ico('arrow-left','sm')}Back</button><h1>Graph</h1><span class="nbg-st">${npages} page${npages === 1 ? '' : 's'} · ${D.edges.length} link${D.edges.length === 1 ? '' : 's'}${D.orphans ? ` · ${D.orphans} without links` : ''}</span><span class="sp"></span>
+      <div class="search-in nbg-q">${ico('search','sm')}<label class="sr" for="nbgQ">Find a page</label><input id="nbgQ" class="inp" placeholder="Find a page…" value="${esc(G.q || '')}" autocomplete="off"></div>
+      ${fromPage ? `<div class="seg" role="group" aria-label="What to show"><button data-act="nbwLocal" data-v="0" aria-pressed="${!G.local}">Everything</button><button data-act="nbwLocal" data-v="1" aria-pressed="${!!G.local}" title="Only what is within a few links of this page">Around “${esc((fromPage.title || 'Untitled').slice(0, 24))}”</button></div>
+        ${G.local ? `<label class="sr" for="nbgDepth">Links out</label><select id="nbgDepth" class="nbsel nbg-dp">${[1, 2, 3].map(d => `<option value="${d}"${G.depth === d ? ' selected' : ''}>${d} link${d > 1 ? 's' : ''} out</option>`).join('')}</select>` : ''}` : ''}
       <label class="sr" for="nbgBook">Notebook</label><select id="nbgBook" class="nbsel"><option value="all">All notebooks</option>${DB.nb.books.map(b => `<option value="${b.id}"${G.book === b.id ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
       <label class="nbg-ck"><input type="checkbox" id="nbgExt"${G.ext ? ' checked' : ''}>Cases, evidence &amp; indicators</label><label class="nbg-ck"><input type="checkbox" id="nbgOrph"${G.orph ? ' checked' : ''}>Pages with no links</label></div>
     <div class="nbg-cv" id="nbgCv">${svg || `<div class="nbg-empty">${empty('waypoints', 'Nothing to show', DB.nb.pages.length ? 'No page here has a link yet. In a page, type [[ and pick another page, a case or an indicator.' : 'Make a notebook and a few pages, then link them with [[.', '')}</div>`}
       ${svg ? `<div class="nbg-zm" role="group" aria-label="Zoom"><button class="iconbtn" data-act="nbwZoom" data-v="1.25" aria-label="Zoom in">${ico('plus','sm')}</button><button class="iconbtn" data-act="nbwZoom" data-v="0.8" aria-label="Zoom out">${ico('minus','sm')}</button><button class="iconbtn" data-act="nbwZoom" data-v="0" aria-label="Fit">${ico('maximize-2','sm')}</button></div>
-      <p class="nbg-tip">Click a page to open it · drag to move around · scroll to zoom · round dots are pages, squares are cases, evidence and indicators, dashed ones are not created yet.</p>` : ''}</div>
+      ${legend}<p class="nbg-tip">Click a dot to open it · drag a dot and its links follow · drag the background to move · scroll to zoom</p>` : ''}</div>
   </div>`;
 }
 function nbwGraphBind(){
-  const G = UI.nbg, sel = $('nbgBook'), ex = $('nbgExt'), or = $('nbgOrph');
+  const G = nbwG(), sel = $('nbgBook'), ex = $('nbgExt'), or = $('nbgOrph'), qi = $('nbgQ'), dp = $('nbgDepth');
   if(sel) sel.onchange = () => { G.book = sel.value; renderMain(); }; if(ex) ex.onchange = () => { G.ext = ex.checked; renderMain(); }; if(or) or.onchange = () => { G.orph = or.checked; renderMain(); };
-  const svg = $('nbgSvg'); if(!svg) return; const vb0 = svg.getAttribute('viewBox').split(' ').map(Number); let vb = vb0.slice(); // labels keep the same size on screen at any zoom
-  const fit = () => { const r = svg.getBoundingClientRect(); if(!r.width) return; const k = Math.max(vb[2] / r.width, vb[3] / r.height), nk = Math.max(1, k * .7);   // dots never shrink below a readable size either
-    svg.style.setProperty('--nk', nk.toFixed(3)); svg.style.setProperty('--nfs', (12 * k / nk).toFixed(2) + 'px'); svg.style.setProperty('--nsw', (3 * k / nk).toFixed(2) + 'px'); };
-  UI.nbgVB = {vb0, set:v => { vb = v; svg.setAttribute('viewBox', v.join(' ')); svg.classList.toggle('far', v[2] > vb0[2] * 1.6); fit(); }, get:() => vb}; fit();
+  if(dp) dp.onchange = () => { G.depth = +dp.value; renderMain(); };
+  const svg = $('nbgSvg');
+  if(qi) qi.oninput = () => { G.q = qi.value; const q = qi.value.trim().toLowerCase(); if(!svg) return; svg.classList.toggle('q', !!q);
+    svg.querySelectorAll('.nbg-n').forEach(g => { const n = UI.nbgD.nodes[UI.nbgD.at.get(g.dataset.id)]; g.classList.toggle('hit', !!q && !!n && n.t.toLowerCase().includes(q)); }); };
+  if(!svg) return; const vb0 = svg.getAttribute('viewBox').split(' ').map(Number); let vb = vb0.slice(); // labels keep the same size on screen at any zoom
+  const fit = () => { const r = svg.getBoundingClientRect(); if(!r.width) return; const k = Math.max(vb[2] / r.width, vb[3] / r.height), nk = Math.max(1, k * .75);
+    svg.style.setProperty('--nk', nk.toFixed(3)); svg.style.setProperty('--nfs', (12 * k / nk).toFixed(2) + 'px'); svg.style.setProperty('--nsw', (3.5 * k / nk).toFixed(2) + 'px'); };
+  UI.nbgVB = {vb0, set:v => { vb = v; svg.setAttribute('viewBox', v.join(' ')); svg.classList.toggle('far', v[2] > vb0[2] * 1.4); svg.classList.toggle('near', v[2] < vb0[2] * .6); fit(); }, get:() => vb}; fit();
   if(window.ResizeObserver){ const ro = new ResizeObserver(() => { if(!svg.isConnected) return ro.disconnect(); fit(); }); ro.observe(svg); }
   const D = UI.nbgD, adj = new Map(); for(const e of D.edges){ (adj.get(e.a) || adj.set(e.a, new Set()).get(e.a)).add(e.b); (adj.get(e.b) || adj.set(e.b, new Set()).get(e.b)).add(e.a); }
   const hi = id => { svg.classList.toggle('hov', !!id); svg.querySelectorAll('.nbg-n').forEach(g => g.classList.toggle('lit', !!id && (g.dataset.id === id || (adj.get(id) || new Set()).has(g.dataset.id))));
     svg.querySelectorAll('line').forEach(l => l.classList.toggle('lit', !!id && (l.dataset.a === id || l.dataset.b === id))); };
-  svg.addEventListener('pointerover', ev => { const g = ev.target.closest('.nbg-n'); hi(g ? g.dataset.id : null); });
-  svg.addEventListener('pointerleave', () => hi(null));
+  /* live: while a dot is dragged (and a moment after), the forces run and the drawing follows */
+  const gEls = new Map([...svg.querySelectorAll('.nbg-n')].map(g => [g.dataset.id, g])), lEls = [...svg.querySelectorAll('line')];
+  let raf = 0, alpha = 0;
+  const paint = () => { for(const x of D.nodes){ const g = gEls.get(x.id); if(g) g.setAttribute('transform', `translate(${x.x.toFixed(1)} ${x.y.toFixed(1)})`); }
+    for(const l of lEls){ const a = D.nodes[D.at.get(l.dataset.a)], b = D.nodes[D.at.get(l.dataset.b)]; l.setAttribute('x1', a.x.toFixed(1)); l.setAttribute('y1', a.y.toFixed(1)); l.setAttribute('x2', b.x.toFixed(1)); l.setAttribute('y2', b.y.toFixed(1)); } };
+  const run = () => { raf = 0; if(!svg.isConnected) return; const m = nbwTick(D.nodes, D.E2, Math.max(.05, alpha)); paint(); alpha *= .96; if(alpha > .02 || m > .15 || drag && drag.node) raf = requestAnimationFrame(run); };
+  const heat = a => { alpha = Math.max(alpha, a); if(!raf) raf = requestAnimationFrame(run); };
+  const toSvg = ev => { const m = svg.getScreenCTM(); if(!m) return null; const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const g = p.matrixTransform(m.inverse()); return g; };
+  svg.addEventListener('pointerover', ev => { if(drag && drag.node) return; const g = ev.target.closest('.nbg-n'); hi(g ? g.dataset.id : null); });
+  svg.addEventListener('pointerleave', () => { if(!drag) hi(null); });
   svg.addEventListener('focusin', ev => { const g = ev.target.closest('.nbg-n'); hi(g ? g.dataset.id : null); });
   let drag = null;
-  svg.addEventListener('pointerdown', ev => { if(ev.button) return; drag = {x:ev.clientX, y:ev.clientY, vb:vb.slice(), moved:false, node:ev.target.closest('.nbg-n')}; });
+  svg.addEventListener('pointerdown', ev => { if(ev.button) return; const g = ev.target.closest('.nbg-n'); drag = {x:ev.clientX, y:ev.clientY, vb:vb.slice(), moved:false, node:g, n:g ? D.nodes[D.at.get(g.dataset.id)] : null}; });
   /* a press whose release never arrives (the browser took it for a native drag, the pointer was lost) must not leave
      the view panning on plain hover: with no button down the press is over */
-  svg.addEventListener('pointermove', ev => { if(!drag) return; if(!(ev.buttons & 1)){ drag = null; return; } const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if(!drag.moved && Math.hypot(dx, dy) < 4) return;
-    if(!drag.moved){ drag.moved = true; try{ svg.setPointerCapture(ev.pointerId); }catch(e){} } const r = svg.getBoundingClientRect(), k = Math.max(vb[2] / r.width, vb[3] / r.height);
+  svg.addEventListener('pointermove', ev => { if(!drag) return; if(!(ev.buttons & 1)){ if(drag.n) drag.n.fixed = false; drag = null; return; } const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if(!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if(!drag.moved){ drag.moved = true; try{ svg.setPointerCapture(ev.pointerId); }catch(e){} if(drag.n){ drag.n.fixed = true; hi(drag.n.id); } }
+    if(drag.n){ const p = toSvg(ev); if(p){ drag.n.x = p.x; drag.n.y = p.y; } heat(.35); return; }
+    const r = svg.getBoundingClientRect(), k = Math.max(vb[2] / r.width, vb[3] / r.height);
     UI.nbgVB.set([drag.vb[0] - dx * k, drag.vb[1] - dy * k, vb[2], vb[3]]); });
-  svg.addEventListener('pointercancel', () => { drag = null; });
-  svg.addEventListener('pointerup', () => { const d = drag; drag = null; if(!d || d.moved || !d.node) return; nbwGraphOpen(d.node.dataset.id); });
+  svg.addEventListener('pointercancel', () => { if(drag && drag.n) drag.n.fixed = false; drag = null; });
+  svg.addEventListener('pointerup', () => { const d = drag; drag = null; if(!d) return; if(d.n){ d.n.fixed = false; if(d.moved){ heat(.25); hi(null); return; } } if(d.moved || !d.node) return; nbwGraphOpen(d.node.dataset.id); });
   svg.addEventListener('keydown', ev => { const g = ev.target.closest('.nbg-n'); if(g && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); nbwGraphOpen(g.dataset.id); } });
   svg.addEventListener('wheel', ev => { ev.preventDefault(); const r = svg.getBoundingClientRect(), f = ev.deltaY > 0 ? 1.12 : 1 / 1.12; nbwZoomAt(f, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); }, {passive:false});
 }
@@ -268,5 +323,7 @@ const NBW_ACTS = {
   nbwLinkIt:id => { const p = nbPage(UI.nbPage); if(!p) return; nbCommit(); if(nbwLinkMention(id, p.id)){ mutate('linked a mention'); const side = $('nbSide'); if(side) side.innerHTML = nbSideHtml(p); toast('Linked from “' + (nbPage(id).title || 'Untitled') + '”'); } else toast('Could not find the mention to link'); },
   nbwGraph:() => { nbCommit(); nbwClose(); UI.nbgFrom = UI.nbView === 'page' ? UI.nbPage : null; UI.nbgFocus = UI.nbgFrom ? 'page:' + UI.nbgFrom : null; UI.nbView = 'graph'; if(UI.route.area !== 'notebook') return go('#/notebook'); renderMain(); },
   nbwBack:() => { const p = UI.nbgFrom && nbPage(UI.nbgFrom); if(p) return nbOpen(p.id, {full:true}); UI.nbView = 'lib'; renderMain(); },
-  nbwZoom:(id, v) => nbwZoomAt(+v)
+  nbwZoom:(id, v) => nbwZoomAt(+v),
+  nbwLocal:(id, v) => { nbwG().local = v === '1'; renderMain(); },
+  nbwHide:(id, v) => { const G = nbwG(), h = new Set(G.hide); h.has(v) ? h.delete(v) : h.add(v); G.hide = [...h]; renderMain(); }
 };
