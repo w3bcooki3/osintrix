@@ -204,7 +204,7 @@ function nbLibraryView(){
         <div class="nbk-bar" aria-hidden="true"><i style="width:${s.cards ? Math.max(2, s.pct) : 0}%"></i></div><div class="nbk-ed">${ico('clock','sm')}Edited ${nbAgo(s.edited)}</div></div></div>`; };
   return `<div class="scroll"><div class="page wide nbl">
     <div class="nbl-h"><div><h1>Notebook</h1><p>What you learn from courses, labs and reading — with screenshots, links and code — ready to export to Word, Google Docs, OneNote or Markdown.</p></div>
-      <div class="nbl-a"><button class="btn" data-act="nbwGraph"${N.pages.length ? '' : ' disabled'}>${ico('waypoints','sm')}Graph</button><button class="btn" data-act="nbImport">${ico('upload','sm')}Import</button><button class="btn" data-act="nbExport" data-v="all"${N.pages.length ? '' : ' disabled'}>${ico('download','sm')}Export</button><button class="btn primary" data-act="nbBookNew">${ico('plus','sm')}New notebook</button></div></div>
+      <div class="nbl-a"><button class="btn" data-act="nbwHelp">${ico('circle-help','sm')}How links work</button><button class="btn" data-act="nbwGraph"${N.pages.length ? '' : ' disabled'}>${ico('waypoints','sm')}Graph</button><button class="btn" data-act="nbImport">${ico('upload','sm')}Import</button><button class="btn" data-act="nbExport" data-v="all"${N.pages.length ? '' : ' disabled'}>${ico('download','sm')}Export</button><button class="btn primary" data-act="nbBookNew">${ico('plus','sm')}New notebook</button></div></div>
     <div class="nbl-g"><div class="nbl-l">
       <div class="nbl-quick" id="nbQuick" tabindex="0" role="button" aria-label="Quick capture: paste a screenshot, link or text to start a page">${ico('image')}<span><b>Paste a screenshot, link or text here</b> to start a new page with it. Drop files too. Inside a page, Ctrl V works anywhere.</span></div>
       ${books.length ? `<div class="nbl-books">${books.map(card).join('')}<button class="nbk-new" data-act="nbBookNew">${ico('plus')}New notebook</button></div>`
@@ -272,7 +272,8 @@ function nbEditorView(p){
         <label class="sr" for="nbBlock">Block type</label><select id="nbBlock" class="nbsel"><option value="p">Text</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="blockquote">Quote</option></select>
         <span class="nbg">${tb('bold', '', 'Bold (Ctrl B)', '<b>B</b>')}${tb('italic', '', 'Italic (Ctrl I)', '<i style="font-family:Georgia,serif">I</i>')}${tb('underline', '', 'Underline (Ctrl U)', '<u>U</u>')}${tb('hilite', '', 'Highlight', '<span class="nbhl">A</span>')}</span>
         <span class="nbg">${tb('ul', 'list', 'Bulleted list')}${tb('check', 'list-checks', 'Checklist')}${tb('code', 'code', 'Code')}${tb('table', 'table', 'Table')}</span>
-        <span class="nbg">${tb('image', 'image', 'Picture or screenshot')}${tb('link', 'link', 'Link')}${tb('callout', 'lightbulb', 'Key takeaway')}${tb('card', 'sparkles', 'Flashcard from selection', '<span class="nbtb-t">Flashcard</span>')}</span>
+        <span class="nbg">${tb('image', 'image', 'Picture or screenshot')}${tb('link', 'link', 'Web link')}${tb('callout', 'lightbulb', 'Key takeaway')}${tb('card', 'sparkles', 'Flashcard from selection', '<span class="nbtb-t">Flashcard</span>')}</span>
+        <span class="nbg nbg-wl"><button type="button" class="nbtb nbtb-wl" data-nbcmd="wiki" aria-label="Link a page, case or indicator ([[)" title="Link a page, case, evidence or indicator — or type [[">${ico('waypoints','sm')}<span class="nbtb-t">[[ Link</span></button><button type="button" class="nbtb" data-act="nbwHelp" aria-label="How links and the graph work" title="How links and the graph work">${ico('circle-help','sm')}</button></span>
         <span class="sp"></span><span class="nbsaved" id="nbSaved" aria-live="polite">${ico('check','sm')}Saved</span>
         <button class="btn sm" data-act="nbExport" data-v="page">${ico('download','sm')}<span class="nbx-l">Export</span></button>
         <button type="button" class="nbtb" data-act="nbPageMenu" aria-label="Page options" title="Page options">${ico('ellipsis','sm')}</button>
@@ -408,6 +409,9 @@ function nbCmd(c){
   if(c === 'card') return nbCardCmd();
   if(c === 'image'){ nbSaveRange(); return $('nbImgIn').click(); }
   if(c === 'link'){ nbSaveRange(); return nbLinkDlg(); }
+  if(c === 'wiki'){ nbRestore(); if(!ed.contains(getSelection().anchorNode)){ ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    // [[ typed for you: the picker opens, the same as typing it
+    { const g = getSelection(), n = g.anchorNode, prev = n && n.nodeType === 3 ? n.data.slice(0, g.anchorOffset).slice(-1) : ''; document.execCommand('insertText', false, (prev && !/\s/.test(prev) ? ' ' : '') + '[['); } if(typeof nbwInput === 'function') nbwInput(); return; }
 }
 function nbLinkDlg(){
   const txt = nbRange ? nbRange.toString().trim() : '';
