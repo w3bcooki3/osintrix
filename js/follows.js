@@ -15,7 +15,7 @@ const fwName = s => String(s || '').trim().replace(/^@/, '').replace(/^https?:\/
 const fwT = v => { if(v == null || v === '') return 0; if(typeof v === 'number') return v < 1e12 ? v * 1000 : v; const t = Date.parse(String(v).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(v)) ? '' : 'Z')); return isFinite(t) ? t : 0; };
 /* one file → {platform, kind:'followers'|'following', list:[[name, ms]], owner?} or null */
 function fwParse(name, text){
-  const s = String(text || '').replace(/^﻿/, '');
+  const s = String(text || '').replace(/^\ufeff/, '');
   /* X / Twitter archive: window.YTD.follower.part0 = [ {follower:{accountId, userLink}} ] — account numbers only */
   const yt = /^\s*window\.YTD\.(follower|following|account)\.part\d+\s*=\s*/.exec(s);
   if(yt){ let a; try{ a = JSON.parse(s.slice(yt[0].length)); }catch(e){ return null; } if(!Array.isArray(a)) return null;
