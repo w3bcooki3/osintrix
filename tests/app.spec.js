@@ -943,7 +943,7 @@ test('decompression bombs are stopped and download names are made safe', async (
     const gz = new Uint8Array(await new Response(new Blob([big]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
     let stopped = ''; try{ await decompressCapped(gz, 'gzip', 16 * 1048576); }catch(e){ stopped = e.message; }
     const ok = await decompressCapped(gz.slice(), 'gzip');
-    return {small:gz.length < 1048576, stopped, okLen:ok.length, names:[safeName('../../evil.sh'), safeName('a‮txt.exe'), safeName('CON'), safeName('')]};
+    return {small:gz.length < 1048576, stopped, okLen:ok.length, names:[safeName('../../evil.sh'), safeName('a\u202etxt.exe'), safeName('CON'), safeName('')]};
   });
   expect(r.small).toBe(true); expect(r.stopped).toMatch(/decompression bomb/); expect(r.okLen).toBe(80 * 1048576);
   expect(r.names).toEqual(['_.._evil.sh', 'atxt.exe', '_CON', 'download']);
@@ -2053,7 +2053,7 @@ test('note titles: optional, shown on the card, cleaned, escaped, duplicate warn
   const errors = await open(page, '#/notes');
   await page.evaluate(() => { UI.nf = 'general'; renderMain(); });
   // a title with hidden and direction characters and markup; a body as before
-  await page.fill('.nquick [data-nq=title]', '  Weekly ‮catch-up  <img src=x onerror=alert(1)> ');
+  await page.fill('.nquick [data-nq=title]', '  Weekly \u202ecatch-up  <img src=x onerror=alert(1)> ');
   await page.fill('.nquick textarea', '[ ] Call the client');
   await page.click('.nquick [type=submit]');
   const card = page.locator('.note-card:has-text("Call the client")');
@@ -2089,7 +2089,7 @@ test('note titles: optional, shown on the card, cleaned, escaped, duplicate warn
   await expect(page.locator('.note-card .ntitle')).toContainText(['Beacon timing']);
   expect(await page.evaluate(() => { const n = DB.notes.find(x => x.title === 'Beacon timing'); n.due = new Date().toISOString().slice(0, 10); return todayItems().items.some(i => i.t.includes('Due today: Beacon timing')); })).toBe(true);
   // a bad title from a backup or import is tidied when shown
-  expect(await page.evaluate(() => [noteTitle({ title: 5 }), noteTitle({ title: '  a\u0000b‏c ' }), noteLabel({ title: '', text: '# Head line\nbody' })])).toEqual(['', 'abc', 'Head line']);
+  expect(await page.evaluate(() => [noteTitle({ title: 5 }), noteTitle({ title: '  a\u0000b\u200fc ' }), noteLabel({ title: '', text: '# Head line\nbody' })])).toEqual(['', 'abc', 'Head line']);
   noErrors(errors);
 });
 
