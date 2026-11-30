@@ -216,9 +216,10 @@ function pbDetail(p){
     <div class="pbx" style="--c:${col}">
       <div class="pbx-main">
         <header class="pbx-h"><span class="pbl-cat"><i></i>${esc(cn)}${p.custom ? ' · Custom' : ''}</span><h1>${esc(p.name)}</h1><p>${esc(p.desc)}</p></header>
+        ${recs.length ? (n => `<p class="pbx-in">Progress in <a href="${caseHash(DB.active, 'questions')}">${esc(caseNm(theCase()))}</a> · ${n} of ${p.steps.length} answered</p>`)(p.steps.filter(x => doneOf(x) === 'done').length) : ''}
         <ol class="pbx-steps">${p.steps.map((s, i) => { const t = pbTool(s, p), st = doneOf(s);
           return `<li class="${st}"><span class="n">${st === 'done' ? ico('check','sm') : i + 1}</span><div class="pbx-s"><b>${esc(s.t)}</b>${s.h ? `<p>${esc(s.h)}</p>` : ''}
-            ${t ? `<button class="pbx-go" data-act="pbGo" data-v="${esc(t.go)}">${ico(t.i,'sm')}${esc(t.l)}${ico('arrow-right','sm')}</button>` : ''}</div>${st ? `<span class="pbx-st ${st}">${st === 'done' ? 'Answered' : 'Open'} in ${esc(caseNm(theCase()))}</span>` : ''}</li>`; }).join('')}</ol>
+            ${t ? `<button class="pbx-go" data-act="pbGo" data-v="${esc(t.go)}">${ico(t.i,'sm')}${esc(t.l)}${ico('arrow-right','sm')}</button>` : ''}</div>${st === 'done' ? `<span class="pbx-ans">${ico('check','sm')}Answered</span>` : ''}</li>`; }).join('')}</ol>
       </div>
       <aside class="pbx-side">
         <section class="card"><div class="body">
