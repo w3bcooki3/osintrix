@@ -85,8 +85,8 @@ function quickNote(caseId){
   return `<form data-form="nQuick" data-case="${esc(caseId || '')}" class="nquick"><label class="sr" for="nqt-${caseId || 'g'}">Title</label><input id="nqt-${caseId || 'g'}" class="nqtitle" data-nq="title" maxlength="${NT_MAX + 40}" autocomplete="off" placeholder="Title (optional)"><label class="sr" for="nq-${caseId || 'g'}">New note</label>
     <textarea id="nq-${caseId || 'g'}" class="ned" rows="1" placeholder="Jot something down… Ctrl+Enter to add"></textarea>
     <div class="nqbar">${noteTools('nq-' + (caseId || 'g'))}<span class="nqsep" aria-hidden="true"></span><div class="ncolors">${NOTE_COLORS.map(([k, col], i) => `<button type="button" data-act="nColorPick" data-v="${k}" style="--nc:${col}" aria-pressed="${(UI.ncolor || 'yellow') === k}" aria-label="${k}"></button>`).join('')}</div>
-      <span class="nqwhen"><label class="sr" for="nqd-${caseId || 'g'}">Due date</label><input id="nqd-${caseId || 'g'}" type="date" class="inp xs" data-nq="due" title="Due date">
-        <label class="sr" for="nqh-${caseId || 'g'}">Time</label><input id="nqh-${caseId || 'g'}" type="time" class="inp xs" data-nq="time" title="Time">
+      <span class="nqwhen"><label class="sr" for="nqd-${caseId || 'g'}">Due date</label><input id="nqd-${caseId || 'g'}" type="date" class="inp xs nqpick" data-nq="due" title="Due date" data-empty="1">
+        <label class="sr" for="nqh-${caseId || 'g'}">Time</label><input id="nqh-${caseId || 'g'}" type="time" class="inp xs nqpick" data-nq="time" title="Time" data-empty="1">
         <label class="nqrem" title="Remind me when it is due"><input type="checkbox" data-nq="remind" checked>${ico('bell','sm')}<span>Remind</span></label></span>
       <button class="btn sm primary" type="submit">${ico('plus','sm')}Add note</button></div></form>`;
 }
@@ -136,3 +136,6 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) noteR
 setTimeout(noteRemindCheck, 1500);
 /* asking for system notifications only when someone sets a reminder, never on load */
 function noteAskNotify(){ try{ if(typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); }catch(e){} }
+
+/* an empty date or time picker reads as a hint, a filled one as a value (css: .nqpick[data-empty]) */
+document.addEventListener('input', ev => { const t = ev.target; if(t && t.classList && t.classList.contains('nqpick')) t.dataset.empty = t.value ? '' : '1'; });

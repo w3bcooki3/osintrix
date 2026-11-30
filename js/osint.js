@@ -73,7 +73,7 @@ function twRisk(x, orig){
 /* domains in the open case, offered as one-click starting points */
 function twCaseChips(){
   let ds = []; try { const c = theCase(); if(c) ds = [...derive(c.id).ents.values()].filter(x => x.k === 'domain').sort((a, b) => b.recs.length - a.recs.length).map(x => x.v).slice(0, 6); } catch(e){ ds = []; }
-  return ds.length ? `<div class="wrap" style="margin-top:12px;align-items:center"><span class="t3" style="font-size:calc(12.5px * var(--ts,1))">From ${esc(caseNm(theCase()))}:</span>${ds.map(d => `<button class="chip mono" data-act="twTry" data-v="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : '';
+  return ds.length ? `<div class="wrap" style="margin-top:12px;align-items:center"><span class="t3" style="font-size:calc(13px * var(--ts,1))">From ${esc(caseNm(theCase()))}:</span>${ds.map(d => `<button class="chip mono" data-act="twTry" data-v="${esc(d)}">${esc(d)}</button>`).join('')}</div>` : '';
 }
 /* the results: the ones that exist (with risk), or every candidate before or after the check. A row opens Investigate. */
 function twTable(T, L, reg, done){
@@ -184,7 +184,7 @@ function labIdent(){
       <div class="wrap" style="margin-top:10px"><button class="btn sm primary" data-act="idAdd" data-v="${esc(P.e164)}">${ico('plus','sm')}Add to ${esc(caseNm(theCase()))}</button>${casePick()}</div>` : `<p class="t3">${esc(P ? P.note : 'Not a phone number.')}</p>`; }
   return `<div class="labgrid one wide"><section class="card"><header><h3>${ico('fingerprint','sm')} Identity pivots</h3><span class="t3">a username, an email address or a phone number</span></header><div class="body">
     <form class="lk-q" data-form="idGo"><div class="search-in">${ico('at-sign')}<label class="sr" for="idQ">Username, email or phone</label><input id="idQ" class="inp mono" value="${esc(q)}" placeholder="n1ghtlamp · someone@example.com · +44 20 7946 0000" autocomplete="off" spellcheck="false"></div><button class="btn primary" type="submit">${ico('search','sm')}Pivot</button></form>
-    ${body || `<p class="t3">Nothing is sent anywhere until you open a link or look up mail servers.</p><div class="wrap" style="margin-top:12px;align-items:center"><span class="t3" style="font-size:calc(12.5px * var(--ts,1))">Try:</span>${[['n1ghtlamp','A username'],['j.doe@proton.me','An email address'],['+44 20 7946 0000','A UK phone number']].map(([v, l]) => `<button class="chip" data-act="idTry" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`}</div></section></div>`;
+    ${body || `<p class="t3">Nothing is sent anywhere until you open a link or look up mail servers.</p><div class="wrap" style="margin-top:12px;align-items:center"><span class="t3" style="font-size:calc(13px * var(--ts,1))">Try:</span>${[['n1ghtlamp','A username'],['j.doe@proton.me','An email address'],['+44 20 7946 0000','A UK phone number']].map(([v, l]) => `<button class="chip" data-act="idTry" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`}</div></section></div>`;
 }
 
 /* ---------- pivot plan: what to do next for one indicator ---------- */

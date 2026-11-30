@@ -1,0 +1,265 @@
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Return-Path: <bounce@lantern-invoice.example>
+Received: from lantern-invoice.example (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 08:12:05 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=lantern-invoice.example; dkim=none; dmarc=fail header.from=lantern-invoice.example
+From: "Harbourline Accounts" <billing@lantern-invoice.example>
+Reply-To: payments@lantern-pay.example
+To: m.lind@harbourline-marine.example
+Subject: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 08:12:05 +0000
+Message-ID: <lure0.4471@lantern-invoice.example>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0001"
+
+--b1_0001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0001
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0001
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0001--
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Return-Path: <bounce@lantern-invoice.example>
+Received: from lantern-invoice.example (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 08:14:05 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=lantern-invoice.example; dkim=none; dmarc=fail header.from=lantern-invoice.example
+From: "Harbourline Accounts" <billing@lantern-invoice.example>
+Reply-To: payments@lantern-pay.example
+To: p.okafor@harbourline-marine.example
+Subject: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 08:14:05 +0000
+Message-ID: <lure1.4471@lantern-invoice.example>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0002"
+
+--b1_0002
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0002
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0002
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0002--
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Return-Path: <bounce@lantern-invoice.example>
+Received: from lantern-invoice.example (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 08:16:05 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=lantern-invoice.example; dkim=none; dmarc=fail header.from=lantern-invoice.example
+From: "Harbourline Accounts" <billing@lantern-invoice.example>
+Reply-To: payments@lantern-pay.example
+To: j.oduya@harbourline-marine.example
+Subject: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 08:16:05 +0000
+Message-ID: <lure2.4471@lantern-invoice.example>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0003"
+
+--b1_0003
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0003
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0003
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0003--
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Return-Path: <bounce@lantern-invoice.example>
+Received: from lantern-invoice.example (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 08:18:05 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=lantern-invoice.example; dkim=none; dmarc=fail header.from=lantern-invoice.example
+From: "Harbourline Accounts" <billing@lantern-invoice.example>
+Reply-To: payments@lantern-pay.example
+To: f.lund@harbourline-marine.example
+Subject: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 08:18:05 +0000
+Message-ID: <lure3.4471@lantern-invoice.example>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0004"
+
+--b1_0004
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0004
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0004
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0004--
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Return-Path: <notices@harbourline-billing.test>
+Received: from harbourline-billing.test (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 09:40:11 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=harbourline-billing.test; dkim=none; dmarc=fail header.from=harbourline-billing.test
+From: "Harbourline Accounts" <notices@harbourline-billing.test>
+Reply-To: payments@lantern-pay.example
+To: k.voss@harbourline-marine.example
+Subject: RE: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 09:40:11 +0000
+Message-ID: <n5.4471@harbourline-billing.test>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0005"
+
+--b1_0005
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0005
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0005
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0005--
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Received: from mail.proton.me (unknown [203.0.113.9]) by mx01.harbourline-marine.example with ESMTPS; Tue, 15 Sep 2026 07:05:40 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=pass smtp.mailfrom=proton.me; dkim=pass header.d=proton.me; dmarc=pass header.from=proton.me
+From: "Jan Harbour" <j.harbour@proton.me>
+To: f.lund@harbourline-marine.example
+Subject: Updated bank details for this month
+Date: Tue, 15 Sep 2026 07:05:40 +0000
+Message-ID: <bec1@proton.me>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Frida,
+
+Our bank has changed. Please send this month's payment to the new account below and confirm when done.
+
+IBAN NL91 EXMP 0417 1643 00
+
+Thanks,
+Jan
+
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Received: from ws-fin-07.harbourline-marine.example (unknown [10.20.4.17]) by mx01.harbourline-marine.example with ESMTPS; Fri, 11 Sep 2026 15:20:00 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=pass smtp.mailfrom=harbourline-marine.example; dkim=pass header.d=harbourline-marine.example; dmarc=pass header.from=harbourline-marine.example
+From: m.lind@harbourline-marine.example
+To: p.okafor@harbourline-marine.example
+Subject: Rota for next week
+Date: Fri, 11 Sep 2026 15:20:00 +0000
+Message-ID: <r1@harbourline-marine.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Peter, the rota is on the share as usual. Mira
+
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Received: from ws-fin-07.harbourline-marine.example (unknown [10.20.4.17]) by mx01.harbourline-marine.example with ESMTPS; Fri, 11 Sep 2026 16:02:00 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=pass smtp.mailfrom=harbourline-marine.example; dkim=pass header.d=harbourline-marine.example; dmarc=pass header.from=harbourline-marine.example
+From: p.okafor@harbourline-marine.example
+To: m.lind@harbourline-marine.example
+Subject: RE: Rota for next week
+Date: Fri, 11 Sep 2026 16:02:00 +0000
+Message-ID: <r2@harbourline-marine.example>
+In-Reply-To: <r1@harbourline-marine.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Thanks Mira, looks fine. Peter
+
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Received: from ws-fin-07.harbourline-marine.example (unknown [10.20.4.17]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 10:30:00 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=pass smtp.mailfrom=harbourline-marine.example; dkim=pass header.d=harbourline-marine.example; dmarc=pass header.from=harbourline-marine.example
+From: f.lund@harbourline-marine.example
+To: j.oduya@harbourline-marine.example
+Subject: Fuel contract figures
+Date: Mon, 14 Sep 2026 10:30:00 +0000
+Message-ID: <r3@harbourline-marine.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Joy, the Q3 figures for the fuel contract are attached in the system. Frida
+
+
+From MAILER-DAEMON Mon Sep 14 08:00:00 2026
+Received: from mailout.shipping-weekly.example (unknown [192.0.2.44]) by mx01.harbourline-marine.example with ESMTPS; Sat, 12 Sep 2026 06:00:00 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=pass smtp.mailfrom=shipping-weekly.example; dkim=pass header.d=shipping-weekly.example; dmarc=pass header.from=shipping-weekly.example
+From: "Shipping Weekly" <news@shipping-weekly.example>
+To: m.lind@harbourline-marine.example
+Subject: =?utf-8?B?UG9ydCBuZXdzIOKAlCB3ZWVrIDM3?=
+Date: Sat, 12 Sep 2026 06:00:00 +0000
+Message-ID: <w37@shipping-weekly.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+>From the editor: hello.
+This week: new berths at Port Varan, and fuel prices.
+https://shipping-weekly.example/w37
+
+

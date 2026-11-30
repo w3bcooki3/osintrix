@@ -53,6 +53,8 @@ function chDiff(A, B){
 }
 const chLines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
 /* what changed between two versions → {fields:[{label, a, b, delta}], lines:[...], links:{add, del}, mails:{add, del}, n} */
+const CH_PAY = new Set(['iban', 'btc', 'eth', 'trx', 'xmr', 'ltc', 'doge', 'sol', 'phone', 'email']);
+const chPayKind = k => ({iban:'bank account', phone:'phone number', email:'email address'})[k] || (E.LABEL[k] || k) + ' wallet';
 function chCompare(ra, rb){
   const out = {fields:[], lines:[], links:{add:[], del:[]}, mails:{add:[], del:[]}, kind:''};
   let ja = null, jb = null; try{ ja = /^\s*[\[{]/.test(ra.body) ? JSON.parse(ra.body) : null; jb = /^\s*[\[{]/.test(rb.body) ? JSON.parse(rb.body) : null; }catch(e){ ja = jb = null; }
@@ -67,6 +69,9 @@ function chCompare(ra, rb){
   out.lines = chDiff(chLines(A.text), chLines(B.text));
   const la = new Set(A.links), lb = new Set(B.links); out.links = {add:B.links.filter(x => !la.has(x)), del:A.links.filter(x => !lb.has(x))};
   const ma = new Set(A.mails), mb = new Set(B.mails); out.mails = {add:B.mails.filter(x => !ma.has(x)), del:A.mails.filter(x => !mb.has(x))};
+  /* where money and messages go: bank accounts, wallets, phone numbers and email addresses that appeared or went (2.0) */
+  const pv = P => { const M = new Map(); for(const e of E.extract([P.text, ...(P.mails || [])].join('\n'))) if(CH_PAY.has(e.k)) M.set(e.k + '\u0000' + String(e.v).toLowerCase(), {k:e.k, v:e.v}); return M; };
+  const pa = pv(A), pb = pv(B); out.pay = {add:[...pb].filter(([k]) => !pa.has(k)).map(([, x]) => x), del:[...pa].filter(([k]) => !pb.has(k)).map(([, x]) => x)};
   out.n = out.fields.length + out.lines.filter(x => x[0] !== '=').length + out.links.add.length + out.links.del.length + out.mails.add.length + out.mails.del.length; return out;
 }
 /* every page and account in the case saved more than once, oldest first */
@@ -94,12 +99,13 @@ function chStep(s){
   if(ch.length){ let last = -9; d.lines.forEach((x, i) => { if(x[0] === '=') return; for(let k = Math.max(0, i - 1, last + 1); k < i; k++) if(d.lines[k][0] === '=') ctx.push(['~', d.lines[k][1], k]); if(i - last > 2 && ctx.length) ctx.push(['…', '', i]); ctx.push([x[0], x[1], i]); last = i; }); }
   const T = ch.length ? `<div class="pc-l" role="list" aria-label="Text added and removed">${ctx.slice(0, 300).map(([k, t]) => k === '…' ? '<div class="pc-gap" aria-hidden="true">⋯</div>' : `<div role="listitem" class="${k === '+' ? 'pc-add' : k === '-' ? 'pc-del' : 'pc-ctx'}"><span class="pc-k" aria-label="${k === '+' ? 'added' : k === '-' ? 'removed' : 'unchanged'}">${k === '+' ? '+' : k === '-' ? '−' : ''}</span>${esc(t.length > 600 ? t.slice(0, 599) + '…' : t)}</div>`).join('')}${ctx.length > 300 ? `<div class="t3 small">… and ${ctx.length - 300} more lines</div>` : ''}</div>` : '';
   const LK = (lbl, o) => o.add.length || o.del.length ? `<div class="pc-k2"><b>${lbl}</b> ${o.add.map(u => `<span class="pc-add mono">+ ${esc(u)}</span>`).join(' ')} ${o.del.map(u => `<span class="pc-del mono">− ${esc(u)}</span>`).join(' ')}</div>` : '';
-  return head + F + T + LK('Links', d.links) + LK('Email addresses', d.mails);
+  const P = d.pay && (d.pay.add.length || d.pay.del.length) ? `<div class="pc-pay" role="note"><b>${ico('shield-alert','sm')}Where money or messages go changed</b>${d.pay.del.map(x => `<span class="pc-del mono">− ${esc(chPayKind(x.k))} ${esc(x.v)}</span>`).join('')}${d.pay.add.map(x => `<span class="pc-add mono">+ ${esc(chPayKind(x.k))} ${esc(x.v)}</span>`).join('')}</div>` : '';
+  return head + P + F + T + LK('Links', d.links) + LK('Email addresses', d.mails);
 }
 function chView(c){
   const X = chIndex(c.id);
   const head = `<div class="pc-top"><h3>Changes over time</h3><span class="t3 small">${X.groups.length ? X.groups.length + ' page' + (X.groups.length === 1 ? '' : 's') + ' and account' + (X.groups.length === 1 ? '' : 's') + ' saved more than once' : 'Save the same page or profile again later, and what changed shows here'}</span><span style="flex:1"></span><button class="btn sm" data-act="chPick">${ico('git-compare','sm')}Compare two records</button></div>`;
-  return `<section class="card if-c pc">${head}${X.groups.map(g => `<div class="pc-g"><div class="pc-gh"><b class="mono">${esc(g.label)}</b><span class="t3 small">${g.recs.length} versions · ${esc(chWhen(g.recs[0]))} to ${esc(chWhen(g.recs[g.recs.length - 1]))}</span></div>${g.steps.map(chStep).join('')}</div>`).join('')}</section>`;
+  return `<section class="card if-c pc" id="pcChanges">${head}${X.groups.map(g => `<div class="pc-g"><div class="pc-gh"><b class="mono">${esc(g.label)}</b><span class="t3 small">${g.recs.length} versions · ${esc(chWhen(g.recs[0]))} to ${esc(chWhen(g.recs[g.recs.length - 1]))}</span></div>${g.steps.map(chStep).join('')}</div>`).join('')}</section>`;
 }
 function chPickDlg(){
   const rs = DB.records.filter(r => r.caseId === DB.active && r.type !== 'lead' && r.body).sort((a, b) => (a.ts || 0) - (b.ts || 0)), opt = sel => rs.map(r => `<option value="${esc(r.id)}"${r.id === sel ? ' selected' : ''}>${esc(chWhen(r) + ' — ' + r.title.slice(0, 90))}</option>`).join('');

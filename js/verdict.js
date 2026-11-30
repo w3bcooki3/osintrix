@@ -195,15 +195,26 @@ async function watchCheck(keys, opts = {}){
       lkHist(k, v, V);
     }
   }finally{ MON.busy = false; }
-  if(hot.length) watchPing(hot);
+  if(hot.length) watchPing(hot); else if(typeof watchDigestSend === 'function') watchDigestSend();
   if(keys.length){ save(); if(UI.route && UI.route.area === 'watch') bgRender(); }
   return changed;
 }
 /* a desktop notice for important changes, only when asked for and only while the tab is in the background; discreet mode keeps the indicator off the lock screen */
 function watchPing(hot){
+  /* "once a day": changes wait in a digest, sent as one notice when a day has passed since the last one (watchDigestSend) */
+  if(DB.prefs && DB.prefs.watchNotify && DB.prefs.watchDaily){ const g = DB.watchDigest || (DB.watchDigest = {since:Date.now(), items:[]});
+    for(const [v, t] of hot) if(!g.items.some(x => x[0] === v)) g.items.push([v, t]); g.items = g.items.slice(-50); return watchDigestSend(); }
   try{ if(!DB.prefs || !DB.prefs.watchNotify || typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
     const body = DB.prefs.discreet ? hot.length + ' watched item' + (hot.length > 1 ? 's' : '') + ' changed' : hot.slice(0, 3).map(([v, t]) => v + ': ' + t).join('\n');
     new Notification('OSINTrix watchlist', {body, tag:'osintrix-watch'}); }catch(e){}
+}
+function watchDigestSend(force){
+  const g = DB.watchDigest; if(!g || !g.items.length || !DB.prefs.watchNotify || !DB.prefs.watchDaily) return;
+  if(!force && Date.now() - (DB.prefs.watchDigestAt || 0) < 20 * 3600e3) return;
+  try{ if(typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const n = g.items.length, body = DB.prefs.discreet ? n + ' watched item' + (n > 1 ? 's' : '') + ' changed today' : `${n} watched item${n > 1 ? 's' : ''} changed: ` + g.items.slice(0, 4).map(([v, t]) => v + ' (' + t + ')').join('; ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '');
+    new Notification('OSINTrix watchlist — today', {body, tag:'osintrix-watch-digest'}); }catch(e){ return; }
+  DB.prefs.watchDigestAt = Date.now(); DB.watchDigest = null; save();
 }
 /* a change, kept as evidence in each case that holds the indicator (or the open case): dated when the check saw it, with what changed and from where */
 function watchFile(key, i, auto){

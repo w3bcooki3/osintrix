@@ -159,3 +159,23 @@ test('@phone the watchlist with a change and the history card open fits a phone'
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   noErrors(errors);
 });
+
+test('notices once a day: changes wait in one digest, sent when a day has passed; the page says what changed since you last looked', async ({ page }) => {
+  const errors = await open(page, '#/watch');
+  const W = world(); await mock(page, W);
+  await page.evaluate(() => { window.__notes = []; window.Notification = class { constructor(t, o) { window.__notes.push([t, o.body]); } static get permission() { return 'granted'; } static requestPermission() { return Promise.resolve('granted'); } };
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); DB.prefs.watchNotify = true; DB.prefs.watchDaily = true; DB.prefs.watchDigestAt = Date.now(); });
+  await page.evaluate(async d => { DB.watch = { [d]: { at: Date.now() } }; await watchCheck([d], { quiet: true }); }, D);
+  W.a = ['203.0.113.81']; await page.evaluate(async d => { await watchCheck([d], { quiet: true }); }, D);
+  W.a = ['203.0.113.82']; await page.evaluate(async d => { await watchCheck([d], { quiet: true }); }, D);
+  expect(await page.evaluate(() => window.__notes)).toEqual([]);                                   // within the day: kept for the digest
+  expect(await page.evaluate(() => DB.watchDigest.items.length)).toBe(1);                           // one item, however often it changed
+  await page.evaluate(() => { DB.prefs.watchDigestAt = Date.now() - 21 * 3600e3; });
+  await page.evaluate(async d => { await watchCheck([d], { quiet: true }); }, D);                    // a check that finds nothing new still sends what waited
+  expect(await page.evaluate(() => window.__notes)).toEqual([['OSINTrix watchlist — today', '1 watched item changed: portal-refunds.example (New address: 203.0.113.81)']]);
+  expect(await page.evaluate(() => DB.watchDigest)).toBeNull();
+  await page.evaluate(() => renderMain());
+  await expect(page.locator('.wl-dig')).toContainText('Since you last looked, portal-refunds.example changed — an important change.');
+  await expect(page.locator('#watchDaily')).toHaveValue('1');
+  noErrors(errors);
+});

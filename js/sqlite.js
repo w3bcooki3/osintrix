@@ -159,7 +159,7 @@ function labSql(){
 function sqlMain(){
   const S = UI.sql, V = UI.sqlView || {};
   if(V.kind === 'info') return `<section class="card"><div class="body">
-    <div class="kv"><span>SHA-256</span><code style="font-size:calc(11.5px * var(--ts,1));word-break:break-all">${S.sha256}</code></div><div class="kv"><span>Size</span><b>${fmtBytes(S.size)}</b></div>
+    <div class="kv"><span>SHA-256</span><code style="font-size:calc(12px * var(--ts,1));word-break:break-all">${S.sha256}</code></div><div class="kv"><span>Size</span><b>${fmtBytes(S.size)}</b></div>
     <div class="kv"><span>Page size</span><b>${S.free.ps.toLocaleString()} bytes</b></div><div class="kv"><span>Free pages</span><b>${S.free.total.toLocaleString()}</b></div><div class="kv"><span>Text encoding</span><b>${esc(S.user.enc)}</b></div><div class="kv"><span>Journal</span><b>${S.wal ? 'WAL — recent changes may be in the separate -wal file' : 'rollback journal'}</b></div>
     <h4 class="caps" style="margin:16px 0 8px">Schema</h4><pre class="sq-schema">${esc(sqlExec(S.db, `SELECT sql FROM sqlite_master WHERE sql IS NOT NULL`).rows.map(r => r[0]).join(';\n\n'))}</pre></div></section>`;
   if(V.kind === 'free'){ const F = S.free, q = (UI.sqlQ || '').toLowerCase(), f = q ? F.found.filter(x => x.text.toLowerCase().includes(q)) : F.found;

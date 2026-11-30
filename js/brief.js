@@ -1,12 +1,12 @@
 /* ===========================================================================
    In short — the top of every Infrastructure area (Domains & addresses, Money,
-   Accounts, Active hours, Chat network): a few plain sentences, strongest first,
+   Accounts, Active hours, Chat network, Mail): a few plain sentences, strongest first,
    each marked strong or moderate and leading to its detail. They are worked out
    by rules from what the area already found; nothing is looked up.
    “Add to the report” keeps them as one finding in the case (updated, not
    duplicated, when added again), so they appear in the report.
    =========================================================================== */
-const BF_AREA = {dom:'Domains & addresses', money:'Money', acc:'Accounts', hours:'Active hours', chats:'Chat network'};
+const BF_AREA = {dom:'Domains & addresses', money:'Money', acc:'Accounts', hours:'Active hours', chats:'Chat network', mail:'Mail'};
 const bfB = t => '<b>' + esc(t) + '</b>';
 const bfList = L => L.length < 3 ? L.join(' and ') : L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1];
 const bfLc = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
@@ -66,10 +66,16 @@ function bfMoney(c){
 }
 /* ---------- Accounts ---------- */
 function bfAcc(c){
-  const X = footIndex(c.id); if(!X.accounts.length) return [];
+  const W = typeof fwIndex === 'function' ? fwIndex(c.id) : null, FWF = W && W.S.length ? fwFindings(W) : [];
+  /* a saved page whose bank account or wallet changed between two captures */
+  if(typeof chIndex === 'function') for(const g of chIndex(c.id).groups) for(const st of g.steps){ const p = st.d.pay; if(!p) continue; const money = x => !/^(phone|email)$/.test(x.k);
+    const add = p.add.filter(money), del = p.del.filter(money); if(!add.length) continue;
+    FWF.push({str:'strong', act:'cnJump', v:'pcChanges', label:'see below', ev:(st.a.ts ? E.fmtFull(st.a.ts, tz()).slice(0, 10) : '') + ' → ' + (st.b.ts ? E.fmtFull(st.b.ts, tz()).slice(0, 10) : ''),
+      t:`On ${bfB(g.label)} the ${esc(chPayKind(add[0].k))} changed${del.length ? ' from ' + bfB(del[0].v) : ''} to ${bfB(add[0].v)} between two captures — payments now go somewhere else.`}); break; }
+  const X = footIndex(c.id); if(!X.accounts.length) return FWF;
   const rank = {together:0, new:1, renamed:2};
-  return [...X.notes].sort((a, b) => rank[a.kind] - rank[b.kind]).slice(0, 5).map(n => ({str:n.kind === 'renamed' ? 'strong' : 'moderate', act:'cnJump', v:'ftNotes', label:'see below',
-    ev:{new:'made just before it shows up', renamed:'earlier name on record', together:'creation dates'}[n.kind], t:esc(n.t) + '.'}));
+  return [...FWF, ...[...X.notes].sort((a, b) => rank[a.kind] - rank[b.kind]).slice(0, 5).map(n => ({str:n.kind === 'renamed' ? 'strong' : 'moderate', act:'cnJump', v:'ftNotes', label:'see below',
+    ev:{new:'made just before it shows up', renamed:'earlier name on record', together:'creation dates'}[n.kind], t:esc(n.t) + '.'}))];
 }
 /* ---------- Active hours ---------- */
 function bfHours(c){
@@ -91,7 +97,12 @@ function bfChats(c){
   const S = cnStory(c.id);
   return cnFindings(S).map(f => ({str:f.str, t:f.t, ev:f.ev, act:f.jump ? 'cnJump' : S.acc.has(f.sel) ? 'cnSel' : '', v:f.jump || f.sel, jump:!f.jump, label:f.jump ? 'see below' : S.acc.has(f.sel) ? 'show ' + S.acc.get(f.sel).name : ''}));
 }
-const BF_RULES = {dom:bfDom, money:bfMoney, acc:bfAcc, hours:bfHours, chats:bfChats};
+/* ---------- Mail: its own rules, in mail.js ---------- */
+function bfMail(c){
+  if(typeof mailStory !== 'function' || !mailRecs(c.id).length) return [];
+  return mailFindings(mailStory(c.id)).map(f => ({str:f.str, t:f.t, ev:f.ev, act:'cnJump', v:f.jump, label:'see below'}));
+}
+const BF_RULES = {dom:bfDom, money:bfMoney, acc:bfAcc, hours:bfHours, chats:bfChats, mail:bfMail};
 function bfFind(area, c){ try{ return (BF_RULES[area] ? BF_RULES[area](c) : []).slice(0, 6); }catch(e){ console.error(e); return []; } }
 const bfRecOf = (area, cid) => DB.records.find(r => r.caseId === cid && r.type === 'finding' && (r.tags || []).includes('brief:' + area));
 

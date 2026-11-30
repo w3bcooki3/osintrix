@@ -204,6 +204,8 @@ function fileRecord(m, cid){
 async function attachFiles(files, recId){
   files = [...files].filter(f => f && f.size != null); if(!files.length) return;
   if(!recId && typeof isChatExport === 'function'){ const chats = []; for(const f of files) if(await isChatExport(f)) chats.push(f); if(chats.length){ files = files.filter(f => !chats.includes(f)); await importChats(chats); if(!files.length) return; } }
+  if(!recId && typeof isFollowFile === 'function'){ const fw = []; for(const f of files) if(await isFollowFile(f)) fw.push(f); if(fw.length){ files = files.filter(f => !fw.includes(f)); await importFollows(fw); if(!files.length) return; } }
+  if(!recId && typeof isMailFile === 'function'){ const mail = files.filter(isMailFile); if(mail.length){ files = files.filter(f => !mail.includes(f)); await importMail(mail); if(!files.length) return; } }
   if(!recId){ const pages = files.filter(isWebPage); if(pages.length){ files = files.filter(f => !isWebPage(f)); await importWebPages(pages); if(!files.length) return; } }
   if(!STORE.idb) return toast('Attachments need IndexedDB, which this browser blocked');
   const made = [], metas = [], bigs = []; let skipped = 0;
@@ -420,7 +422,7 @@ function importSafeIntel(prev){
   DB.intel.lookHist = (Array.isArray(DB.intel.lookHist) ? DB.intel.lookHist : []).slice(0, 200).map(h => { const n = h && iocNorm(String(h.k === 'asn' ? h.v : h.v || '')) || (h && h.k === 'asn' && /^AS\d{1,10}$/.test(h.v) ? {k:'asn', v:h.v} : null);
     return n ? {k:n.k, v:n.v, at:impNum(h.at, 0, 9e15), band:IMP_BANDS.has(h.band) ? h.band : 'unknown', score:Math.round(impNum(h.score, 0, 100))} : null; }).filter(Boolean);
   if(DB.intel.cve && typeof DB.intel.cve === 'object') for(const c of Object.values(DB.intel.cve)){ if(!c || typeof c !== 'object') continue; c.cvss = Number.isFinite(+c.cvss) && c.cvss !== null && c.cvss !== '' ? impNum(c.cvss, 0, 10) : null; c.refs = (Array.isArray(c.refs) ? c.refs : []).map(u => E.safeUrl(String(u))).filter(Boolean).slice(0, 10); }
-  DB.prefs = DB.prefs || {}; DB.prefs.watchEvery = (prev.prefs || {}).watchEvery || 0;
+  DB.prefs = DB.prefs || {}; DB.prefs.watchEvery = (prev.prefs || {}).watchEvery || 0; DB.watchDigest = (prev.watchDigest && Array.isArray(prev.watchDigest.items)) ? prev.watchDigest : null;   /* a waiting watchlist digest belongs to this browser, not to a file */
   for(const c of DB.cases || []){ const p = (prev.cases || []).find(x => x.id === c.id); c.autoLook = !!(p && p.autoLook); }
   const W = {}; for(const [k, w] of Object.entries(DB.watch && typeof DB.watch === 'object' ? DB.watch : {})){ if(typeof k !== 'string' || k.length > 600 || !w || typeof w !== 'object') continue;
     const p = w.snap && typeof w.snap === 'object' ? w.snap : null, s = p ? {band:IMP_BANDS.has(p.band) ? p.band : 'unknown', score:Math.round(impNum(p.score, 0, 100))} : null;

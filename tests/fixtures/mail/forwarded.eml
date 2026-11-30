@@ -1,0 +1,35 @@
+Return-Path: <bounce@lantern-invoice.example>
+Received: from lantern-invoice.example (unknown [198.51.100.23]) by mx01.harbourline-marine.example with ESMTPS; Mon, 14 Sep 2026 08:12:05 +0000
+Authentication-Results: mx01.harbourline-marine.example; spf=fail smtp.mailfrom=lantern-invoice.example; dkim=none; dmarc=fail header.from=lantern-invoice.example
+From: "Harbourline Accounts" <billing@lantern-invoice.example>
+Reply-To: payments@lantern-pay.example
+To: m.lind@harbourline-marine.example
+Subject: Invoice 4471 overdue
+Date: Mon, 14 Sep 2026 08:12:05 +0000
+Message-ID: <lure0.4471@lantern-invoice.example>
+X-Mailer: PHPMailer 6.8.0
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1_0001"
+
+--b1_0001
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear colleague,
+
+Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the portal: https://portal.harbourline-marine.example/invoices
+
+Harbourline Accounts
+
+--b1_0001
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>Dear colleague,</p><p>Invoice 4471 is now 14 days overdue. To avoid a late fee, review it today in the <a href=3D"http://update-lamp.test/s.ps1">https://portal.harbourline-marine.example/invoices</a>.</p><p>Harbourline Accounts</p>
+--b1_0001
+Content-Type: application/octet-stream; name="Invoice_4471.pdf.lnk"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Invoice_4471.pdf.lnk"
+
+TAAAAAEUAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwb3dlcnNoZWxsIC13IGhpZGRlbiAtYyAiaXdyIGh0dHA6Ly91cGRhdGUtbGFtcC50ZXN0L3MucHMxfGlleCI=
+--b1_0001--

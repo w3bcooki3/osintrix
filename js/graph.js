@@ -130,7 +130,11 @@ function mountGraph(){
     ]});
   cyKeep();
   if(!hasPos && !focused){ cy.nodes().forEach(n => { const e = entryById(n.id()); if(e) e.pos = {...n.position()}; }); save(); }
-  const fitNice = () => { cy.resize(); cy.fit(undefined, 56); if(cy.zoom() > 1.25) { cy.zoom(1.25); cy.center(); } if(cy.zoom() < .7 && !big){ cy.zoom(.7); cy.center(); }   /* a big graph fits whole; names appear as you zoom in */ if(!UI.graph.legendMin && cy.width() > 900) cy.panBy({x:100, y:0}); };
+  /* the first view: the whole graph when it fits with readable names; otherwise names stay readable (zoom .7) and the view opens
+     on where the graph is most connected — a node counts by its links squared, so hubs pull the view — with Fit (0) one click away */
+  const hubCentre = () => { let sx = 0, sy = 0, sw = 0; cy.nodes(':visible').forEach(n => { const w = (n.degree(false) + 1) ** 2, q = n.position(); sx += q.x * w; sy += q.y * w; sw += w; });
+    if(!sw) return cy.center(); const z = cy.zoom(); cy.pan({x:cy.width() / 2 - sx / sw * z, y:cy.height() / 2 - sy / sw * z}); };
+  const fitNice = () => { cy.resize(); cy.fit(undefined, 56); if(cy.zoom() > 1.25) { cy.zoom(1.25); cy.center(); } if(cy.zoom() < .7 && !big){ cy.zoom(.7); hubCentre(); }   /* a big graph fits whole; names appear as you zoom in */ if(!UI.graph.legendMin && cy.width() > 900) cy.panBy({x:100, y:0}); if(document.querySelector('.gmiss')) cy.panBy({x:0, y:24});   /* clear of the “not on the graph yet” bar */ };
   const view = UI.graph.views && UI.graph.views[DB.active];
   let ready = !!view; const me = cy;
   if(view){ cy.zoom(view.z); cy.pan(view.p); } else { fitNice(); setTimeout(() => { if(cy === me){ fitNice(); ready = true; } }, 90); }

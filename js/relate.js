@@ -301,7 +301,7 @@ function gPanelHTML(){
     <section><h5>Bridges <span class="t3">connect separate groups</span></h5>${I.bridges.map(x => row(x, 'b')).join('') || '<p class="t3">None — every node has another route.</p>'}</section>
     <section><h5>Clusters <span class="t3">${I.clusters.length}</span></h5><label class="chk" style="margin:0 0 8px"><span class="sw"><input type="checkbox" data-act="gClusters"${UI.graph.clusters ? ' checked' : ''}><span></span></span>Colour by cluster</label>
       ${I.clusters.slice(0, 6).map((g, i) => `<div class="gp-cl"><i style="background:${CLUSTER_COLS[i % CLUSTER_COLS.length]}"></i><span>${g.slice(0, 3).map(nm).join(', ')}${g.length > 3 ? ` +${g.length - 3}` : ''}</span></div>`).join('')}</section>
-    ${I.lonely.length ? `<section><h5>Unconnected <span class="t3">${I.lonely.length}</span></h5><p class="t3" style="margin:0 0 8px;font-size:calc(12.5px * var(--ts,1))">${I.lonely.slice(0, 6).map(nm).join(', ')}${I.lonely.length > 6 ? '…' : ''}</p><button class="btn xs" data-act="gPanel" data-v="sugg">${ico('sparkles','sm')}See suggested links</button></section>` : ''}`}</aside>`;
+    ${I.lonely.length ? `<section><h5>Unconnected <span class="t3">${I.lonely.length}</span></h5><p class="t3" style="margin:0 0 8px;font-size:calc(13px * var(--ts,1))">${I.lonely.slice(0, 6).map(nm).join(', ')}${I.lonely.length > 6 ? '…' : ''}</p><button class="btn xs" data-act="gPanel" data-v="sugg">${ico('sparkles','sm')}See suggested links</button></section>` : ''}`}</aside>`;
 }
 function bindGPanel(gp){
   gp.querySelectorAll('.sg').forEach(el => { const s = UI.graph.sugg[+el.dataset.i]; if(!s) return;
@@ -316,7 +316,7 @@ function pickDlg(){
   openDlg(dhead('Add entities to the graph') + `<div class="in"><p class="t2" style="margin:0 0 12px;font-size:calc(14px * var(--ts,1))">Everything below is mentioned in this case's evidence but is not on the graph yet. Adding an entity puts it in the vault and on the graph. Relations stated in the evidence between the ones you pick are linked too.</p>
     <div class="toolbar" style="margin:0 0 10px"><div class="search-in">${ico('search')}<label class="sr" for="pkQ">Search</label><input id="pkQ" class="inp" placeholder="Search…" autocomplete="off"></div><label class="sr" for="pkK">Kind</label><select id="pkK" class="gsel bord"><option value="">All kinds</option>${P.byKind.map(([k, n]) => `<option value="${k}">${esc(E.LABEL[k] || k)} (${n})</option>`).join('')}</select><button class="btn sm" data-act="pkAll">Select shown</button></div>
     <div id="pkList" class="pklist"></div></div>
-    <footer><span class="t3" id="pkN" style="margin-right:auto;font-size:calc(13.5px * var(--ts,1))"></span><button class="btn" data-act="dclose">Cancel</button><button class="btn primary" data-act="pkGo" id="pkGo" disabled>Add to graph</button></footer>`, true, () => {
+    <footer><span class="t3" id="pkN" style="margin-right:auto;font-size:calc(14px * var(--ts,1))"></span><button class="btn" data-act="dclose">Cancel</button><button class="btn primary" data-act="pkGo" id="pkGo" disabled>Add to graph</button></footer>`, true, () => {
       $('pkQ').oninput = e => { PICK.q = e.target.value.toLowerCase(); paintPick(); }; $('pkK').onchange = e => { PICK.kind = e.target.value; paintPick(); }; paintPick(); });
 }
 function pickShown(){ const {P, q, kind} = PICK; return [...P.mentions.keys()].filter(k => !P.D.byKey.has(k) && entryFor(k) && (!kind || k.startsWith(kind + ':')) && (!q || k.toLowerCase().includes(q)))

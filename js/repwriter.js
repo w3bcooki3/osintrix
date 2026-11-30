@@ -147,7 +147,7 @@ function repEditDlg(){
   const c = theCase(), D = derive(), M = rwSections(c, D, redactor(D, false), 'full'), draft = rwBottomLine(c, D, M.F, M.C, s => String(s));
   openDlg(dhead('Edit the bottom line') + `<form data-form="repBL"><div class="in"><p class="t2" style="margin:0 0 10px">The draft is written from the case. Rewrite it in your own words; the report uses yours until you reset it.</p>
     <div class="field"><label for="repBLt">Bottom line</label><textarea id="repBLt" class="inp" rows="8" maxlength="3000">${esc(c.rep && c.rep.bl || draft)}</textarea></div>
-    <details><summary class="t3">The draft</summary><p class="t2" style="font-size:calc(13.5px * var(--ts,1))">${esc(draft)}</p></details></div>
+    <details><summary class="t3">The draft</summary><p class="t2" style="font-size:calc(14px * var(--ts,1))">${esc(draft)}</p></details></div>
     <footer>${c.rep && c.rep.bl ? `<button class="btn ghost" type="button" data-act="repBLReset" style="margin-right:auto">${ico('refresh-cw','sm')}Use the draft</button>` : ''}<button class="btn" type="button" data-act="dclose">Cancel</button><button class="btn primary" type="submit">Save</button></footer></form>`);
 }
 const RW_ACTS = {

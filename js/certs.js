@@ -149,8 +149,8 @@ function cxScanRecords(){ clearTimeout(CX_SCAN); CX_SCAN = setTimeout(async () =
 /* ---------- view ---------- */
 function viewCerts(){
   const S = cxS();
-  return `<div class="crtw"><div class="crt-tabs" role="tablist" aria-label="Certificates">
-      <span class="crt-t">${ico('shield-check')}Certificates</span>
+  return `<div class="crtw"><header class="lhd crt-hd"><div><h1>Certificates</h1><p>Open a certificate, chain, signing request or signed program: who it belongs to, what it names, where else those names appear, and anything odd — read in this browser.</p></div></header>
+    <div class="crt-tabs" role="tablist" aria-label="Certificates">
       ${CX_TABS.map(([k, l, i]) => `<button role="tab" id="cxt-${k}" aria-selected="${S.tab === k}" aria-controls="cxBody" data-act="cxTab" data-v="${k}">${ico(i,'sm')}${l}</button>`).join('')}</div>
     <div class="crt-body" id="cxBody" role="tabpanel" aria-labelledby="cxt-${S.tab}">${cxBodyHtml()}</div>
     <div class="crt-dropov" aria-hidden="true"><div>${ico('upload')}<b>Drop to open</b><span>Certificates, chains, requests, crt.sh JSON, or a signed .exe / .dll</span></div></div></div>`;

@@ -54,6 +54,11 @@ function reportModel(c, D, tpl, redact){
     if(W) add('Bottom line', [{k:'bl', t:red(W.bl), level:W.C.level, edited:W.edited}]);
     add('Summary', [para('', red(c.scope || 'No scope written yet.')), para('Scale. ', scale)]);
     add('Findings', f.length ? f.map(x => para(red(x.title) + '. ', red(x.body), cite(x.id))) : [para('', 'None recorded.')]);
+    /* the In short of every Infrastructure area, strongest first — the ones already in Findings (Add to the report) are not repeated */
+    if((tpl === 'exec' || tpl === 'full') && typeof bfFind === 'function'){ const out = [];
+      for(const area of Object.keys(BF_AREA)){ if(bfRecOf(area, c.id)) continue; const F = bfFind(area, c).filter(x => x.str === 'strong' || tpl === 'full').slice(0, tpl === 'exec' ? 2 : 4);
+        for(const x of F) out.push(para(BF_AREA[area] + '. ', red(bfText(x.t)) + ' (' + x.str + ')')); }
+      add('What the analysis found', out.slice(0, tpl === 'exec' ? 8 : 20)); }
     if(W) add('Attack path', W.path.map(p => row(p.tac, (p.r.ts ? rwDay(p.r.ts) + ' — ' : '') + red(p.what) + ' — ' + red(p.r.title), cite(p.r.id))), {cols:['Tactic', 'First seen in the evidence']});
     if(tpl !== 'exec' || key.length) add('Key evidence', key.map(r => row(r.ts ? E.fmtFull(r.ts, tz()).slice(0, 16) : '—', red(r.title), cite(r.id))));
     add('Answers', ans.map(a => para(red(a.title) + ' — ', red(a.answer), cite(a.id))));
@@ -86,12 +91,12 @@ function reportModel(c, D, tpl, redact){
 function reportHTML(c, D, M){
   const ci = x => x && x.n ? ` <sup><a data-act="selRec" data-id="${x.id}">[${x.n}]</a></sup>` : '';
   const item = it => it.k === 'p' ? `<p>${it.b ? `<b style="color:var(--text)">${esc(it.b)}</b>` : ''}${esc(it.t)}${ci(it.c)}</p>`
-    : it.k === 'row' ? `<div class="ev2"><span class="${it.mono ? 'mono ' : ''}t3" style="font-size:13px">${esc(it.l)}</span><span${it.mono ? ' class="mono" style="font-size:13.5px;overflow-wrap:anywhere"' : ''}>${esc(it.t)}${ci(it.c)}</span></div>`
-    : it.k === 'step' ? `<div class="rstep"><span class="n">${it.n}</span><div><b>${esc(it.t)}</b>${ci(it.c)}${it.src ? ` <span class="t3" style="font-size:12.5px">· ${esc(it.src)}</span>` : ''}${it.body && it.body !== it.t ? `<pre>${esc(it.body)}</pre>` : ''}</div></div>`
+    : it.k === 'row' ? `<div class="ev2"><span class="${it.mono ? 'mono ' : ''}t3" style="font-size:13px">${esc(it.l)}</span><span${it.mono ? ' class="mono" style="font-size:14px;overflow-wrap:anywhere"' : ''}>${esc(it.t)}${ci(it.c)}</span></div>`
+    : it.k === 'step' ? `<div class="rstep"><span class="n">${it.n}</span><div><b>${esc(it.t)}</b>${ci(it.c)}${it.src ? ` <span class="t3" style="font-size:13px">· ${esc(it.src)}</span>` : ''}${it.body && it.body !== it.t ? `<pre>${esc(it.body)}</pre>` : ''}</div></div>`
     : it.k === 'map' ? `<figure class="repfig">${reportMap(c, D, M.red)}<figcaption>Entries from the vault and the relationships you drew. Solid lines are medium/high confidence, dashed are low; a red ring marks malicious.</figcaption></figure>`
     : it.k === 'bl' ? `<div class="rw-bl"><div class="rw-bh"><span class="rw-cf ${it.level}">${esc(RW_CONF[it.level])}</span>${it.edited ? '<span class="t3">edited by you</span>' : '<span class="t3">drafted from the case</span>'}<button class="btn xs ghost noprint" data-act="repEdit">${ico('pencil','sm')}Edit</button></div><p>${esc(it.t)}</p></div>`
     : it.k === 'rec' ? `<div class="rw-rec"><span class="rw-w ${it.when}">${esc(RW_WHEN[it.when])}</span><div><b>${esc(it.t)}</b><p>${esc(it.why)}</p>${it.items.length ? `<p class="mono t3">${esc(rwList(it.items, 6))}</p>` : ''}</div><button class="iconbtn noprint" data-act="repRecOff" data-id="${esc(it.key)}" aria-label="Drop this recommendation" title="Drop">${ico('x','sm')}</button></div>`
-    : it.k === 'src' ? `<p style="font-size:13.5px">[${it.n}] ${esc(it.t)} · ${esc(it.s)} <span class="mono t3">sha256 ${esc(it.h)}…</span></p>` : '';
+    : it.k === 'src' ? `<p style="font-size:14px">[${it.n}] ${esc(it.t)} · ${esc(it.s)} <span class="mono t3">sha256 ${esc(it.h)}…</span></p>` : '';
   return M.S.map(s => `<h2>${esc(s.h)}${s.hidden ? ` <button class="btn xs ghost noprint" data-act="repRecAll">Show ${s.hidden} dropped</button>` : ''}</h2>${s.items.map(item).join('')}`).join('');
 }
 function reportMdText(c, D, M, tplName){

@@ -52,13 +52,13 @@ main{max-width:920px;margin:0 auto;padding:24px 16px 48px}article{background:var
 @media (max-width:640px){article{padding:18px 16px}}
 h1{font-size:28px;line-height:1.25;margin:0 0 6px}h2{font-size:19px;margin:28px 0 10px;padding-top:12px;border-top:1px solid var(--li)}
 .nbx-meta,.n{color:var(--mu);font-size:13px}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;display:block;overflow-x:auto}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--li);vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--li);vertical-align:top}th{color:var(--mu);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
 td.m,.m{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}td.v.malicious{color:#e03131;font-weight:600}td.v.suspicious{color:#d97706;font-weight:600}
 .nbx-call{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--li));background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:12px;padding:4px 16px;margin:8px 0}
-pre{white-space:pre-wrap;background:color-mix(in srgb,var(--fg) 5%,transparent);padding:10px 12px;border-radius:8px;font-size:12.5px}
+pre{white-space:pre-wrap;background:color-mix(in srgb,var(--fg) 5%,transparent);padding:10px 12px;border-radius:8px;font-size:13px}
 figure{margin:12px 0}figure svg{width:100%;height:auto;background:#fff;border:1px solid var(--li);border-radius:10px}figcaption{color:var(--mu);font-size:13px}
 .tlp{padding:8px 16px;font:600 13px/1.4 system-ui,sans-serif;text-align:center;letter-spacing:.02em}.tlp b{font-weight:800}
-footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:18px}
+footer{color:var(--mu);font-size:13px;text-align:center;margin-top:18px}
 @media print{body{background:#fff}article{border:0;padding:0}}
 </style></head><body>${ban}<main><article>${body}${ind}</article>
 <footer>Read-only copy made with ${esc(BRAND.name)} on ${esc(new Date().toISOString().slice(0, 16).replace('T', ' '))} UTC${S.red ? ' · personal data redacted' : ''}. It does not update.</footer></main>${ban}</body></html>`;

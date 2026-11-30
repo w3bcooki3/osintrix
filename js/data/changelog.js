@@ -4,6 +4,98 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "2.0",
+  "name": "Follow the circle",
+  "date": "2026-11-30",
+  "summary": "Follower lists from Instagram, TikTok and X downloads set side by side, a bookmark that sends any page to Capture, and a changed bank account or wallet on a saved page called out first.",
+  "changes": [
+    {
+      "type": "added",
+      "text": "Follower overlap (Infrastructure → Accounts): drop the follower and following lists from an Instagram, TikTok or X data download into Capture, say whose account they are, and the lists of the case are set side by side — accounts that follow each other, who sits in more than one circle (mutual or one way), accounts that started following several subjects within days of each other, and how much two circles overlap. The strongest of these join In short. Nothing is looked up; X archives list account numbers, not names."
+    },
+    {
+      "type": "added",
+      "text": "Capture from any page (Settings): a bookmark for your bookmarks bar. On any page it sends the address, the title, the text you selected and the time: a copy of OSINTrix served from a website opens with Capture filled in (the values travel after the “#”, which is never sent to a server); a copy opened as a file gets them copied for you to paste. Nothing is saved until you press Save, and an address that is not a web address is dropped."
+    },
+    {
+      "type": "added",
+      "text": "Changes over time: when a saved page's bank account, wallet, phone number or email address changed between two captures, it is shown first, and a changed bank account or wallet is a strong finding in In short — payments now go somewhere else."
+    }
+  ]
+},
+{
+  "version": "1.99",
+  "name": "Sharper",
+  "date": "2026-11-30",
+  "summary": "A cleaner type scale on every screen, a case header that stays put, a graph that opens where it matters — and mail threads, Outlook messages, a one-page brief in the report and a daily watchlist digest.",
+  "changes": [
+    {
+      "type": "changed",
+      "text": "Text uses one scale everywhere: six sizes for body text (11 to 16 px) instead of eleven that differed by half a pixel, and the odd heading sizes join their neighbours. Nothing gets smaller."
+    },
+    {
+      "type": "changed",
+      "text": "Every tab of a case has the same header, so switching tabs never moves the page. The breadcrumb above the case name is gone; Cases is in the sidebar."
+    },
+    {
+      "type": "changed",
+      "text": "A graph too big to show whole with readable names opens on where it is most connected, clear of the “not on the graph yet” bar; Fit (0) still shows all of it."
+    },
+    {
+      "type": "changed",
+      "text": "Dashboard: with fewer than three days of evidence, Activity says it in words instead of drawing one lonely bar."
+    },
+    {
+      "type": "changed",
+      "text": "An empty date or time in the note composer reads as a hint, not a value, and the pickers' own icons are quieter. Certificates has a page title like every other page."
+    },
+    {
+      "type": "added",
+      "text": "Mail: Outlook .msg messages (headers, recipients, sender checks, text and attachment fingerprints; the original file is kept), conversations that answer each other, a First contact list of when each outside sender first wrote and to whom, and a reply that answers nothing — a made-up “RE:” — pointed out."
+    },
+    {
+      "type": "added",
+      "text": "The Executive and Full reports have “What the analysis found”: the strongest In short sentences of every Infrastructure area, unless that area is already in Findings."
+    },
+    {
+      "type": "added",
+      "text": "Watchlist: notices can come once a day, as one summary, instead of for each important change; the page says what changed since you last looked."
+    },
+    {
+      "type": "added",
+      "text": "The sample cases offer a sample mailbox in Infrastructure → Mail, so the Mail view can be tried without your own mail. Your own cases never get it."
+    },
+    {
+      "type": "changed",
+      "text": "Reading a big mailbox keeps the page responsive and says how far it is."
+    }
+  ]
+},
+{
+  "version": "1.98",
+  "name": "Mail",
+  "date": "2026-11-29",
+  "summary": "Mailboxes and saved emails come into a case: each message a record, and the mailbox read as a whole — the same lure sent to many people, mail written as your organisation from elsewhere, replies diverted, disguised links and attachments.",
+  "changes": [
+    {
+      "type": "added",
+      "text": "Drop an .mbox mailbox (Thunderbird, Apple Mail and Google Takeout save them) or .eml messages into Capture, or use Import mail. Each message becomes a record: sender and shown name, recipients, the sender checks the receiving server recorded (SPF, DKIM, DMARC), where replies go, the server it came from, its links, and each attachment's name, type, size and SHA-256 — the attachments themselves are not kept. Addresses, domains, links and wallets are picked out as in any record. A single .eml keeps its original file. A message already in the case is not added twice."
+    },
+    {
+      "type": "added",
+      "text": "Infrastructure → Mail reads the mail of the case together, with In short at the top: the same message sent to many people, mail that writes as your organisation from another domain or from a domain made to look like it, several sender domains sent from one server, replies that go to another domain, attachments dressed as documents, links that show one address and open another, a first message from an outside address asking for payment to a new account, and failed sender checks. Below: the messages sent to many, every sender with what to check, who writes to whom, and the messages with a search."
+    },
+    {
+      "type": "added",
+      "text": "Send times from a mailbox go to Active hours, like posts from a chat export."
+    },
+    {
+      "type": "added",
+      "text": "A mailbox of thousands of messages stays quick: every message goes into the mailbox's index, and up to 2,000 become records of their own — those with failed checks, risky attachments, disguised links or payment requests first."
+    }
+  ]
+},
+{
   "version": "1.97",
   "name": "Polish",
   "date": "2026-11-29",

@@ -701,9 +701,10 @@ test('a fresh workspace without the sample says what to do next everywhere, and 
   await page.fill('#entq', 'nothing-here'); await page.evaluate(() => { UI.entq = 'zzz'; renderMain(); });
   await page.evaluate(() => go(caseHash(DB.active, 'timeline'))); await expect(page.locator('#main .empty h3')).toHaveText('No events yet');
   await expect(page.locator('#main .empty [data-act=capture]')).toBeVisible();
-  // once there is evidence, the chart has a bar today
+  // once there is evidence, one day of it is said in words (a chart of one bar says nothing), and the bar is there for when more days come
   await page.evaluate(() => { DB.records.push({ id: 'r-now', caseId: DB.active, type: 'evidence', title: 'Seen 203.0.113.9', body: '203.0.113.9', tsRaw: '', tsZone: 'explicit', ts: Date.now(), source: 'test', host: '', tags: [], ents: E.extract('203.0.113.9'), answer: '', addedBy: 'You', addedAt: Date.now(), hash: '' }); mutate('t'); go('#/home'); renderMain(); });
   await expect(page.locator('.bars span').last()).toHaveText('1'); await expect(page.locator('.act-none')).toHaveCount(0);
+  await expect(page.locator('.act-few')).toContainText('1 record today; nothing else in the last 8 days'); await expect(page.locator('.bars')).toBeHidden();
   noErrors(errors);
 });
 

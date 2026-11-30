@@ -80,7 +80,7 @@ function dxPdfCard(R, name, bytes){
   if(!R) return ''; const rows = [];
   if(R.revs.length > 1){ rows.push(`<h5 class="fx-g">${R.revs.length} versions in this file</h5><p class="t3 small" style="margin:0 0 6px">Each save after the first was added to the end; the earlier versions are still inside, whole.</p>`);
     rows.push(R.revs.map((v, i) => `<div class="kv"><span>Version ${i + 1}${i === R.revs.length - 1 ? ' (what you see)' : ''}</span><b>${fmtBytes(v.end)}${v.mod ? ' · saved ' + esc(v.mod) : ''}${v.prod ? ' · ' + esc(v.prod) : ''}</b>${i < R.revs.length - 1 ? dxOpenBtn(name.replace(/\.pdf$/i, '') + '-version' + (i + 1) + '.pdf', bytes && bytes.subarray(0, v.end), 'Open this version') : ''}</div>`).join(''));
-    if(R.removed.length) rows.push(`<div class="note red" style="margin:10px 0 0"><span class="ic">${ico('eye','sm')}</span><div><b>Text in an earlier version that is not in the final one</b> — removed, replaced or “redacted” by editing:${R.removed.slice(0, 30).map(([v, t]) => `<div class="mono" style="font-size:calc(12.5px * var(--ts,1));margin-top:4px"><span class="t3">v${v}</span> ${esc(t)}</div>`).join('')}</div></div>`);
+    if(R.removed.length) rows.push(`<div class="note red" style="margin:10px 0 0"><span class="ic">${ico('eye','sm')}</span><div><b>Text in an earlier version that is not in the final one</b> — removed, replaced or “redacted” by editing:${R.removed.slice(0, 30).map(([v, t]) => `<div class="mono" style="font-size:calc(13px * var(--ts,1));margin-top:4px"><span class="t3">v${v}</span> ${esc(t)}</div>`).join('')}</div></div>`);
     else rows.push('<p class="t3 small" style="margin:6px 0 0">No text was removed between versions (checked page content that the browser can decode).</p>'); }
   if(R.files.length) rows.push(`<h5 class="fx-g">Files inside</h5>${R.files.map(f => `<div class="kv"><span class="mono">${esc(f.name)}</span><b>${fmtBytes(f.size)}</b>${f.bytes ? dxOpenBtn(f.name, f.bytes) : '<span class="t3 small">compressed in a way the browser cannot open</span>'}</div>`).join('')}`);
   if(R.js.length) rows.push(`<h5 class="fx-g">JavaScript</h5>${R.js.slice(0, 4).map(j => `<pre class="rawbox">${esc(j.slice(0, 1200))}</pre>`).join('')}`);
@@ -202,7 +202,7 @@ function dxMsg(b){
   const links = [...new Set([...(body + ' ' + html).matchAll(/https?:\/\/[^\s"'<>)]+/g)].map(m => m[0]))].slice(0, 60);
   M = Object.assign({from:'', to:'', cc:'', subject:'', date:'', msgid:'', reply:'', ret:'', mailer:'', origIp:'', auth:'', hops:0, ips:[], head:'', links:[], mismatch:[]}, M || {});
   M.subject = M.subject || str('0037'); M.from = M.from || [str('0C1A'), str('0C1F') && '<' + str('0C1F') + '>'].filter(Boolean).join(' '); M.to = M.to || recips.map(r => r[0] + (r[1] ? ' <' + r[1] + '>' : '')).join(', ') || str('0E04');
-  M.atts = atts; M.links = [...new Set([...M.links, ...links])]; M.outlook = true; M.recips = recips; M.head = head;
+  M.atts = atts; M.links = [...new Set([...M.links, ...links])]; M.outlook = true; M.recips = recips; M.head = head; M.text = body; M.html = html;
   for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)){ const shown = m[2].replace(/<[^>]+>/g, '').trim(); if(/^https?:\/\//i.test(shown) && slHost(shown) !== slHost(m[1])) M.mismatch.push([shown, m[1]]); }
   return M;
 }

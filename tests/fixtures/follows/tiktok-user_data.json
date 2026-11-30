@@ -1,0 +1,31 @@
+{
+ "Profile": {
+  "Profile Information": {
+   "ProfileMap": {
+    "userName": "carl_tk"
+   }
+  }
+ },
+ "Activity": {
+  "Follower List": {
+   "FansList": [
+    {
+     "Date": "2026-08-01 10:00:00",
+     "UserName": "fan_one"
+    },
+    {
+     "Date": "2026-08-02 11:00:00",
+     "UserName": "fan_two"
+    }
+   ]
+  },
+  "Following List": {
+   "Following": [
+    {
+     "Date": "2026-08-03 12:00:00",
+     "UserName": "fan_one"
+    }
+   ]
+  }
+ }
+}
