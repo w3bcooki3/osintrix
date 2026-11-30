@@ -47,7 +47,7 @@ test('hostile text in every field stays text on every page, panel and dialog —
   const prof = JSON.parse(FX('profiles/github-octocat.json')); prof.name = '<img src=x onerror=window.__x=11>'; prof.bio = '"><svg onload=window.__x=12>'; prof.blog = 'javascript:window.__x=13'; prof.company = '=cmd|"/c calc"!A1';
   const whois = FX('infra/whois/' + fs.readdirSync(path.join(__dirname, 'fixtures/infra/whois'))[0]).replace(/(Registrant[^:\n]*:[ \t]*)[^\n]+/i, '$1<b id=pwn5>Evil "Org\'</b>');
   await page.evaluate(({ prof, whois }) => {
-    const H = ' <img src=x onerror=window.__x=1> "><svg onload=window.__x=2> \'><b id=pwn>B</b> javascript:window.__x=3 ‮evil‬ \u0000nul {{7*7}}${7*7} </textarea></script><b id=pwn2>x</b> =cmd|"/c calc"!A1 🧑‍💻';
+    const H = ' <img src=x onerror=window.__x=1> "><svg onload=window.__x=2> \'><b id=pwn>B</b> javascript:window.__x=3 \u202eevil\u202c \u0000nul {{7*7}}${7*7} </textarea></script><b id=pwn2>x</b> =cmd|"/c calc"!A1 🧑\u200d💻';
     const TXT = /^(title|body|name|notes|note|text|source|host|label|desc|description|summary|query|q|comment|answer|why|content|alias|handle|code|claim|reason|subject|place|who|what|owner|status_note|context|org|value)$/;
     const seen = new Set();
     const walk = (o, depth) => { if(!o || typeof o !== 'object' || seen.has(o) || depth > 8) return; seen.add(o);
@@ -142,7 +142,7 @@ test('every parser takes junk, huge, deeply nested, oddly encoded and pathologic
   const errs = await open(page, '#/home');
   const r = await page.evaluate(async SLOW => {
     const out = [], rnd = (s => () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296)(7);
-    const T = { empty: '', nul: '\0\0', html: '<img src=x onerror=window.__x=1>"\'>', rtl: '‮ مرحبا 你好 🧑‍💻 \uD800 ￿', bom: '﻿id,name\r\n1,"a""b"\r\n2,"unclosed\r\n',
+    const T = { empty: '', nul: '\0\0', html: '<img src=x onerror=window.__x=1>"\'>', rtl: '\u202e مرحبا 你好 🧑\u200d💻 \uD800 ￿', bom: '\ufeffid,name\r\n1,"a""b"\r\n2,"unclosed\r\n',
       longline: 'A'.repeat(1e6), lines: Array.from({ length: 50000 }, (_, i) => 'line ' + i + ' 10.0.0.' + (i % 255)).join('\n'), deepjson: '['.repeat(100000) + ']'.repeat(100000), deepobj: '{"a":'.repeat(20000) + '1' + '}'.repeat(20000), trunc: '{"a":[1,2,{"b":"c',
       digits: '1'.repeat(200000), dots: '1.'.repeat(30000), at: '@'.repeat(40000) + 'x', spaces: ' '.repeat(100000) + 'x', b58: 'QUJD'.repeat(100000), url: 'http://' + 'a.'.repeat(30000) + 'com/' + '%41'.repeat(20000), quotes: '"'.repeat(100000), ctrl: Array.from({ length: 2000 }, (_, i) => String.fromCharCode(i % 32)).join('') };
     const P = { parseLog: t => parseLog(t), logParse: t => logParse(t, 'x.csv'), logJson: t => logParse(t, 'x.json'), extract: t => E.extract(t), extractRich: t => extractRich(t), parseQuery: t => E.parseQuery(t), sigma: t => sigmaParse(t), yara: t => yaraParse(t), nlq: t => nlqParse(t),
