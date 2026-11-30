@@ -1242,33 +1242,52 @@ html.ds[data-theme=dark]{--accent-bg:#655cf7}
 .nbw-pop button.mk b{color:var(--accent)}
 .nbw-pop .nbw-none{margin:0;padding:8px 10px 10px;color:var(--text-3);font-size:calc(13px * var(--ts,1));line-height:1.45}
 .ds .nbg3{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
-.ds .nbg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--border-soft);background:var(--surface)}
+.ds .nbg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--border-soft);background:var(--surface)}
 .ds .nbg-h h1{margin:0;font-size:calc(18px * var(--ts,1))}
 .ds .nbg-st{color:var(--text-3);font-size:calc(13px * var(--ts,1))}
 .ds .nbg-h .sp{flex:1 1 auto}
+.ds .nbg-q{width:220px}
 .ds .nbg-ck{display:inline-flex;align-items:center;gap:6px;font-size:calc(13px * var(--ts,1));color:var(--text-2);cursor:pointer}
-.ds .nbg-cv{position:relative;flex:1 1 auto;min-height:320px;overflow:hidden}
+.ds .nbg-h .nbsel{width:auto;min-width:150px;max-width:230px}
+.ds .nbg-h .nbg-dp{min-width:0}
+/* the canvas: a faint dot grid, like paper */
+.ds .nbg-cv{position:relative;flex:1 1 auto;min-height:360px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text-3) 22%, transparent) 1px, transparent 1.4px);background-size:22px 22px}
 .ds .nbg-svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
 .ds .nbg-svg:active{cursor:grabbing}
-.ds .nbg-svg line{stroke:var(--border);stroke-width:1.2;vector-effect:non-scaling-stroke}
-.ds .nbg-svg line.on,.ds .nbg-svg line.lit{stroke:var(--accent);stroke-width:2}
-.ds .nbg-n{cursor:pointer;outline:none}
+.ds .nbg-svg line{stroke:color-mix(in srgb, var(--text-3) 45%, transparent);stroke-width:1.1;vector-effect:non-scaling-stroke;transition:opacity .15s}
+.ds .nbg-svg line.on{stroke:var(--accent);stroke-width:1.6}
+.ds .nbg-svg line.lit{stroke:var(--accent);stroke-width:2}
+.ds .nbg-n{cursor:pointer;outline:none;transition:opacity .15s}
 .ds .nbg-d{transform:scale(var(--nk,1))}
-.ds .nbg-h .nbsel{width:auto;min-width:160px;max-width:240px}
-.ds .nbg-n circle{stroke:var(--surface);stroke-width:2;vector-effect:non-scaling-stroke}
-.ds .nbg-n rect{fill:var(--surface);stroke:var(--text-3);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.ds .nbg-n.miss circle,.ds .nbg-n.miss rect{fill:var(--surface);stroke:var(--text-3);stroke-dasharray:3 2}
-.ds .nbg-n text{font-size:var(--nfs,12px);font-weight:500;fill:var(--text-2);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:var(--nsw,3px);stroke-linejoin:round}
+.ds .nbg-n circle{fill:var(--c,var(--accent));stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke;transition:r .15s}
+.ds .nbg-n.ext circle{fill:color-mix(in srgb, var(--c) 82%, var(--surface))}
+.ds .nbg-n.miss circle{fill:var(--bg);stroke:var(--c,var(--text-3));stroke-width:1.6;stroke-dasharray:3 2}
+.ds .nbg-n text{font-size:var(--nfs,12px);font-weight:500;fill:var(--text-2);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:var(--nsw,3px);stroke-linejoin:round;pointer-events:none}
+.ds .nbg-n.hub text{fill:var(--text);font-weight:600}
+.ds .nbg-n.ext text{fill:var(--text-3)}
 .ds .nbg-n.cur circle{stroke:var(--accent);stroke-width:3}
 .ds .nbg-n.cur text{fill:var(--accent);font-weight:700}
-.ds .nbg-n:focus-visible circle,.ds .nbg-n:focus-visible rect{stroke:var(--accent);stroke-width:3}
-.ds .nbg-svg.far .nbg-n:not(.cur):not(.lit) text{display:none}
-.ds .nbg-svg.hov .nbg-n:not(.lit){opacity:.25}
-.ds .nbg-svg.hov line:not(.lit){opacity:.2}
+.ds .nbg-n:focus-visible circle{stroke:var(--accent);stroke-width:3}
+/* zoomed out: only the well-linked keep their names; zoomed in: everyone does */
+.ds .nbg-svg.far .nbg-n:not(.cur):not(.lit):not(.hub):not(.hit) text{display:none}
+.ds .nbg-svg:not(.near) .nbg-n.ext:not(.cur):not(.lit):not(.hit) text{display:none}
+.ds .nbg-svg.hov .nbg-n:not(.lit){opacity:.18}
+.ds .nbg-svg.hov line:not(.lit){opacity:.12}
+.ds .nbg-svg.q:not(.hov) .nbg-n:not(.hit){opacity:.2}
+.ds .nbg-svg.q:not(.hov) line{opacity:.15}
+.ds .nbg-n.hit circle{stroke:var(--amber);stroke-width:3}
+.ds .nbg-n.hit text{fill:var(--text);font-weight:700}
 .ds .nbg-zm{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--border-soft);border-radius:10px;padding:4px;box-shadow:var(--shadow-sm)}
-.ds .nbg-tip{position:absolute;left:16px;bottom:12px;right:16px;margin:0;font-size:calc(12px * var(--ts,1));color:var(--text-3);pointer-events:none}
+.ds .nbg-lg{position:absolute;left:16px;top:16px;max-width:260px;max-height:calc(100% - 70px);overflow:auto;display:flex;flex-direction:column;gap:1px;padding:6px;background:color-mix(in srgb, var(--surface) 92%, transparent);backdrop-filter:blur(6px);border:1px solid var(--border-soft);border-radius:10px;box-shadow:var(--shadow-sm)}
+.ds .nbg-lg button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 8px;border-radius:6px;cursor:pointer;color:var(--text-2);font-size:calc(12.5px * var(--ts,1));text-align:left}
+.ds .nbg-lg button:hover{background:var(--hover);color:var(--text)}
+.ds .nbg-lg button[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.ds .nbg-lg i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.ds .nbg-lg i.hol{background:none;border:1.5px dashed var(--c)}
+.ds .nbg-lg .sep{height:1px;background:var(--border-soft);margin:4px 6px}
+.ds .nbg-tip{position:absolute;left:16px;bottom:12px;right:16px;margin:0;font-size:calc(12px * var(--ts,1));color:var(--text-3);pointer-events:none;text-align:center}
 .ds .nbg-empty{display:grid;place-items:center;height:100%;padding:24px}
-@media (max-width:720px){ .ds .nbg-h{padding:10px 16px} .ds .nbg-tip{display:none} }
+@media (max-width:720px){ .ds .nbg-h{padding:10px 16px} .ds .nbg-tip,.ds .nbg-lg{display:none} .ds .nbg-q{width:100%;order:9} }
 @media (max-width:1280px){
   .ds .nb3{grid-template-columns:248px minmax(0,1fr) 0}
   .ds .nbpage-in{padding:22px 32px 0}
