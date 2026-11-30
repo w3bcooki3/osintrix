@@ -40,7 +40,7 @@ const MAIL_CHANGE = /\b(new|changed?|updated?|different|switch(ed)?)\b/i;
 /* a mailbox is messages one after another, each starting with a line "From <sender> <date>";
    a line in a message that starts with "From " was saved as ">From " and is put back */
 function mailSplit(text){
-  const s = String(text || '').replace(/^﻿/, '');
+  const s = String(text || '').replace(/^\ufeff/, '');
   if(!/^From \S[^\r\n]*\d/.test(s)) return [s];
   return s.split(/\r?\n\r?\n(?=From \S[^\r\n]*\d[^\r\n]*\r?\n)/).map(m => m.replace(/^From [^\r\n]*\r?\n/, '').replace(/^>(>*From )/gm, '$1')).filter(m => m.trim());
 }
