@@ -175,7 +175,7 @@ function refDetail(cur){
   if(!cur) return ''; const [k, S, r] = cur;
   return `<aside class="rf2-d${UI.refOpen ? ' open' : ''}" id="refDet" aria-label="${esc(r[0])} details">
       <div class="rf2-dh"><span class="ix">${ico(S.icon,'sm')}${esc(S.name)}</span><button class="iconbtn rf2-x" data-act="refRowX" aria-label="Close">${ico('x','sm')}</button></div>
-      <div class="rf2-k${String(r[0]).length > 14 ? ' long' : ''}">${esc(String(r[0])).replace(/([\\/])/g, '$1​')}</div><h2>${esc(r[1])}</h2>
+      <div class="rf2-k${String(r[0]).length > 14 ? ' long' : ''}">${esc(String(r[0])).replace(/([\\/])/g, '$1\u200b')}</div><h2>${esc(r[1])}</h2>
       ${r[5] ? '<span class="rf2-hot">Worth a look</span>' : ''}
       <h5>What it means</h5><p>${esc(r[2])}</p>
       <h5>What to look for</h5><p>${esc(r[3])}</p>
@@ -209,7 +209,7 @@ function viewReference(){
   const LIM = UI.refLim || 300; let left = LIM;
   const flat = secs.flatMap(([k, S, h]) => h.map(([x]) => [k, S, x.r]));
   let cur = flat.find(([k, S, r]) => key(k, r) === UI.refRow) || flat[0]; if(cur) UI.refRow = key(cur[0], cur[2]);
-  const brk = h => h.replace(/([\\/])(?![^<]*>)/g, '$1​');
+  const brk = h => h.replace(/([\\/])(?![^<]*>)/g, '$1\u200b');
   const VW = {}; const vw = k => VW[k] || (VW[k] = Math.round(Math.min(34, Math.max(5, ...A.secs[k].rows.map(r => Math.max(...String(r[0]).split(/[\\/ ]/).map(w => w.length), Math.min(String(r[0]).length, 34) * .62)))) * 7.7 + 10));
   const row = (k, r) => `<button style="--vw:${vw(k)}px" class="rf2-r${cur && key(cur[0], cur[2]) === key(k, r) ? ' on' : ''}" data-act="refRow" data-v="${esc(key(k, r))}"><code>${brk(refMark(r[0], words))}</code><span class="rf2-t">${refMark(r[1], words)}</span>${r[5] ? '<em>Worth a look</em>' : '<i></i>'}<span class="rf2-at">${esc(r[4] || '')}</span></button>`;
   const list = secs.map(([k, S, h]) => { if(left <= 0) return ''; const rows = h.slice(0, left); left -= rows.length;
