@@ -9,7 +9,7 @@
 const CHAT_MAX_AUTH = 300, CHAT_MAX_CHARS = 200000;
 const chatText = t => typeof t === 'string' ? t : Array.isArray(t) ? t.map(x => typeof x === 'string' ? x : x && typeof x.text === 'string' ? x.text : '').join('') : '';
 function chatParse(text){
-  let o; try{ o = JSON.parse(String(text).replace(/^﻿/, '')); }catch(e){ return null; } if(!o || typeof o !== 'object' || !Array.isArray(o.messages)) return null;
+  let o; try{ o = JSON.parse(String(text).replace(/^\ufeff/, '')); }catch(e){ return null; } if(!o || typeof o !== 'object' || !Array.isArray(o.messages)) return null;
   const msgs = [];
   if(o.messages.some(m => m && (m.date_unixtime || m.date) && ('from' in m || 'from_id' in m))){
     for(const m of o.messages){ if(!m || m.type !== 'message') continue; const t = m.date_unixtime ? +m.date_unixtime * 1000 : Date.parse(m.date); if(!isFinite(t)) continue;
