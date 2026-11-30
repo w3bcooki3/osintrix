@@ -7,7 +7,7 @@ const JSONH = { 'access-control-allow-origin': '*', 'content-type': 'application
 
 test('story panel follows the tab: closed on switch, one click opens a story on Overview', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
-  const errors = await open(page, '#/feeds');
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
   await page.click('[data-act=itab][data-v=feed]');
   await page.locator('.ti-open').first().click(); await expect(page.locator('#insp.story')).toBeVisible();
   // an open story blurs the page behind it: Esc closes it, and so does a click outside it
@@ -24,7 +24,7 @@ test('story panel follows the tab: closed on switch, one click opens a story on 
 
 test('sources dialog: one scroll, the tabs and Done always in view', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  const errors = await open(page, '#/feeds');
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
   await page.click('[data-act=feedSources]');
   await page.click('[data-act=srcTab][data-v=look]');
   const box = await page.locator('#dlg').boundingBox();
@@ -45,7 +45,7 @@ test('Investigate again re-asks, Clear empties, off sources are a compact list a
     const A = t === 'A' ? [{ type: 1, data: '198.187.29.150' }] : t === 'NS' ? [{ type: 2, data: 'dns2.namecheaphosting.com.' }, { type: 2, data: 'dns1.namecheaphosting.com.' }] : [];
     r.fulfill({ headers: JSONH, body: JSON.stringify({ Status: 0, Answer: A }) }); });
   await page.setViewportSize({ width: 1708, height: 1100 });
-  const errors = await open(page, '#/feeds');
+  const errors = await open(page, '#/feeds'); await page.click('[data-act=itab][data-v=over]');   // News opens first (2.1)
   await page.evaluate(() => { lkSettings().on = { dns: true }; UI.itab = 'look'; renderMain(); });
   await page.fill('#lkQ', 'goo9le.com'); await page.click('form[data-form=ctiLook] button[type=submit]');
   await expect(page.locator('.lk-card:has-text("DNS (Google DoH)")')).toContainText('198.187.29.150');
