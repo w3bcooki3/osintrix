@@ -4,6 +4,22 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "2.2",
+  "name": "Vault graph",
+  "date": "2026-11-30",
+  "summary": "The notebook graph works the way an Obsidian vault does, and a sample investigation shows how notes, the case and its data connect.",
+  "changes": [
+    {
+      "type": "changed",
+      "text": "Notebook → Graph: dots sized by how many links they have and coloured by notebook; cases, vault entries, evidence and indicators that pages link to in their own colours, and pages not created yet as hollow dots. Drag a dot and its links follow; hover lights a dot's neighbours; “Find a page” picks out matches; “Around this page” shows only what is one to three links out; the legend turns each notebook and kind on and off. Well-linked pages keep their names at any zoom, the rest show as you zoom in. Cases, evidence and indicators now show by default."
+    },
+    {
+      "type": "added",
+      "text": "Sample: “Op Lantern vault” — an investigation kept the way people keep an Obsidian vault: a start page that maps everything, a page for each person, account, server and technique, a dated page for each day of work, and [[links]] throughout to each other, to the case, its vault entries, its evidence and its indicators. Added once to workspaces with the Op Lantern sample; delete it and it stays deleted."
+    }
+  ]
+},
+{
   "version": "2.1",
   "name": "Explorer",
   "date": "2026-11-30",
