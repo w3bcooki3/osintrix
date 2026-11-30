@@ -4,6 +4,18 @@
    Each change has a type: "added" | "changed" | "fixed" | "removed". */
 const CHANGELOG_DATA = [
 {
+  "version": "2.3",
+  "name": "Link guide",
+  "date": "2026-11-30",
+  "summary": "Linking in the notebook is easy to find: a [[ Link button in the editor, a short guide, and indicator types that narrow the picker.",
+  "changes": [
+    {"type": "added", "text": "A [[ Link button in the notebook toolbar opens the link picker, the same as typing [[."},
+    {"type": "added", "text": "Links and the graph: a guide to every kind of link, with examples, from the toolbar, the notebook home and the graph. It opens the worked example or the graph."},
+    {"type": "added", "text": "[[ip:, [[domain:, [[email:, [[hash:, [[wallet: and other indicator types narrow the picker to that type."},
+    {"type": "fixed", "text": "Hidden Unicode test inputs are now written as \\u escapes, so GitHub no longer warns about them. Behaviour is unchanged."}
+  ]
+},
+{
   "version": "2.2",
   "name": "Vault graph",
   "date": "2026-11-30",
