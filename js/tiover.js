@@ -134,7 +134,7 @@ function inspFeed(f){
   const X = all.map(ctiX), cve = [...new Set(X.flatMap(y => y.cve))], acts = [...new Set(X.flatMap(y => [...y.act, ...y.mal]))], ttps = [...new Set(X.flatMap(y => y.ttp))], D = ctiDict(), R = tioRuleIdx();
   const iocs = [...new Map(X.flatMap(y => y.iocs).map(e => [entKey(e), e])).values()], mine = iocs.filter(e => g.has(entKey(e)));
   /* previous / next through the list it was opened from */
-  const nav = (UI.route.area === 'feeds' && (UI.itab || 'over') === 'over' ? UI.tioNav : null) || (typeof ctiFeedList === 'function' ? ctiFeedList().map(st => st.lead.id) : []);
+  const nav = (UI.route.area === 'feeds' && (UI.itab || 'feed') === 'over' ? UI.tioNav : null) || (typeof ctiFeedList === 'function' ? ctiFeedList().map(st => st.lead.id) : []);
   const at = nav.findIndex(id => all.some(i => i.id === id));
   /* why it matters to you */
   const why = [];
@@ -177,7 +177,7 @@ function inspFeed(f){
 
 function tioNavGo(d){
   const s = UI.sel; if(!s || s.kind !== 'feed') return;
-  const nav = UI.route.area === 'feeds' && (UI.itab || 'over') === 'over' ? UI.tioNav || [] : ctiFeedList().map(st => st.lead.id), all = ctiStoryOf(s.id).map(f => f && f.id);
+  const nav = UI.route.area === 'feeds' && (UI.itab || 'feed') === 'over' ? UI.tioNav || [] : ctiFeedList().map(st => st.lead.id), all = ctiStoryOf(s.id).map(f => f && f.id);
   const i = nav.findIndex(id => all.includes(id)), j = i + d; if(i < 0 || j < 0 || j >= nav.length) return;
   TIO.dir = d; select('feed', nav[j]);
   document.querySelectorAll('[data-act=selFeed][aria-current],[data-act=selFeed].on').forEach(r => { r.classList.remove('on'); });
