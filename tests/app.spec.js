@@ -507,7 +507,7 @@ test('an improved built-in rule replaces an unedited old copy, but never one you
 test('notebook: write, paste a picture, flashcards, review, export to Word and Markdown, import back', async ({ page }) => {
   const fs = require('fs');
   const errors = await open(page, '#/notebook');
-  await expect(page.locator('.nbk')).toHaveCount(4);   // three study notebooks and Case notes
+  await expect(page.locator('.nbk')).toHaveCount(5);   // three study notebooks, Case notes and the Op Lantern vault (2.2)
   await page.evaluate(() => NB_ACTS.nbPageNew(DB.nb.sections.find(s => s.name === 'Kerberos attacks').id));
   await page.keyboard.type('Delegation abuse'); await page.keyboard.press('Enter');
   await page.keyboard.type('## Unconstrained'); await page.keyboard.press('Enter');
