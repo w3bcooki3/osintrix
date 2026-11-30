@@ -2,6 +2,18 @@
 
 All notable changes to OSINTrix, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com); this file is generated from `js/data/changelog.js` by `tools/changelog.py`.
 
+## [2.3] — Link guide (2026-11-30)
+
+_Linking in the notebook is easy to find: a [[ Link button in the editor, a short guide, and indicator types that narrow the picker._
+
+### Added
+- A [[ Link button in the notebook toolbar opens the link picker, the same as typing [[.
+- Links and the graph: a guide to every kind of link, with examples, from the toolbar, the notebook home and the graph. It opens the worked example or the graph.
+- [[ip:, [[domain:, [[email:, [[hash:, [[wallet: and other indicator types narrow the picker to that type.
+
+### Fixed
+- Hidden Unicode test inputs are now written as \u escapes, so GitHub no longer warns about them. Behaviour is unchanged.
+
 ## [2.2] — Vault graph (2026-11-30)
 
 _The notebook graph works the way an Obsidian vault does, and a sample investigation shows how notes, the case and its data connect._
