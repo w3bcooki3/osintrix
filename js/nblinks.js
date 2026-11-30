@@ -119,16 +119,20 @@ let NBW = null;   // {node, start, q, items, at, idx}
 function nbwClose(){ const el = $('nbwPop'); if(el) el.remove(); NBW = null; const ed = $('nbEd'); if(ed) ed.removeAttribute('aria-activedescendant'); }
 function nbwIdx(){ if(NBW && NBW.idx) return NBW.idx; let I = []; try{ I = srchIndex().filter(x => ['case', 'entry', 'record', 'ent', 'note', 'rule', 'playbook'].includes(x.kind)); }catch(e){} if(NBW) NBW.idx = I; return I; }
 const NBW_PFX = {page:'page', p:'page', case:'case', c:'case', entry:'entry', vault:'entry', ev:'record', evidence:'record', record:'record', ind:'ent', ioc:'ent', note:'note', rule:'rule', detection:'rule', playbook:'playbook', pb:'playbook'};
+/* [[ip: [[domain: [[email: [[hash: … narrow to indicators of that type */
+const NBW_IND = {ip:['ipv4', 'ipv6', 'hostport'], ipv4:['ipv4'], ipv6:['ipv6'], domain:['domain'], url:['url'], email:['email'], mail:['email'], hash:['md5', 'sha1', 'sha256', 'sha512'],
+  md5:['md5'], sha1:['sha1'], sha256:['sha256'], phone:['phone'], handle:['handle'], user:['handle'], wallet:['btc', 'eth', 'xmr', 'ltc', 'sol', 'trx', 'doge'], btc:['btc'], eth:['eth'], asn:['asn'], mac:['mac'], cve:['cve'], ttp:['ttp']};
 function nbwItems(q){
-  const raw = q.trim(), m = /^([a-z]+):\s*(.*)$/i.exec(raw), only = m && NBW_PFX[m[1].toLowerCase()], text = only ? m[2] : raw, low = text.toLowerCase(), words = low.split(/\s+/).filter(Boolean);
+  const raw = q.trim(), m = /^([a-z0-9]+):\s*(.*)$/i.exec(raw), pk = m && m[1].toLowerCase(), indK = m && !NBW_PFX[pk] ? NBW_IND[pk] || null : null,
+    only = m && (NBW_PFX[pk] || (indK && 'ent')), text = only ? m[2] : raw, low = text.toLowerCase(), words = low.split(/\s+/).filter(Boolean);
   const score = t => { const s = String(t || '').toLowerCase(); if(!words.length) return 1; if(!words.every(w => s.includes(w))) return 0; return s === low ? 5 : s.startsWith(low) ? 3 : 1; };
   const out = [], cur = UI.nbPage;
   if(!only || only === 'page') DB.nb.pages.filter(p => p.id !== cur).map(p => ({p, s:score(p.title) * 2 + (p.updated > Date.now() - 7 * NB_DAY ? .5 : 0)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s || b.p.updated - a.p.updated).slice(0, only ? 12 : 6)
     .forEach(({p}) => { const b = nbBookOfPage(p); out.push({v:'page:' + p.id, t:p.title || 'Untitled', sub:'Page' + (b ? ' · ' + b.name : ''), icon:'file-text'}); });
-  if(only !== 'page' && (words.length || only)){ nbwIdx().filter(x => (!only || x.kind === only)).map(x => ({x, s:score(x.title + ' ' + (only ? '' : x.sub || ''))})).filter(y => y.s > 0).sort((a, b) => b.s - a.s).slice(0, only ? 12 : 6)
+  if(only !== 'page' && (words.length || only)){ nbwIdx().filter(x => (!only || x.kind === only) && (!indK || indK.includes(String(x.id).split(':')[0]))).map(x => ({x, s:score(x.title + ' ' + (only ? '' : x.sub || ''))})).filter(y => y.s > 0).sort((a, b) => b.s - a.s).slice(0, only ? 12 : 6)
     .forEach(({x}) => out.push({v:x.kind + ':' + x.id, t:x.title, sub:(x.kind === 'case' || x.kind === 'rule' || x.kind === 'record' ? NBW_KINDS[x.kind][0] + ' · ' : '') + (x.sub || ''), icon:NBW_KINDS[x.kind][1]})); }
   // an indicator typed straight in links even when no case has it yet
-  if(text && (!only || only === 'ent')){ let n = null; try{ n = iocNorm(text); }catch(e){} if(n && !out.some(o => o.v === 'ent:' + n.k + ':' + n.v)) out.push({v:'ent:' + n.k + ':' + n.v, t:n.v, sub:(E.LABEL[n.k] || n.k) + ' · indicator', icon:'crosshair'}); }
+  if(text && (!only || only === 'ent')){ let n = null; try{ n = iocNorm(text); }catch(e){} if(n && (!indK || indK.includes(n.k)) && !out.some(o => o.v === 'ent:' + n.k + ':' + n.v)) out.push({v:'ent:' + n.k + ':' + n.v, t:n.v, sub:(E.LABEL[n.k] || n.k) + ' · indicator', icon:'crosshair'}); }
   if(text && (!only || only === 'page') && !nbwByTitle(text)) out.push({v:'new:' + text.trim().slice(0, 120), t:'Create page “' + text.trim().slice(0, 80) + '”', sub:'New page in this section', icon:'file-plus', make:true, label:text.trim()});
   return out.slice(0, 14);
 }
@@ -263,7 +267,7 @@ function nbwGraphView(){
   const legend = `<div class="nbg-lg" role="group" aria-label="Show or hide groups">${books.map(b => `<button data-act="nbwHide" data-v="${b.id}" aria-pressed="${!hide.has(b.id)}"><i style="--c:${nbColor(b.color)}"></i>${esc(b.name)}</button>`).join('')}
     ${kinds.length ? `<span class="sep"></span>${kinds.map(k => `<button data-act="nbwHide" data-v="${k}" aria-pressed="${!hide.has(k)}"><i class="${k === 'new' ? 'hol' : ''}" style="--c:${NBW_GK[k][1]}"></i>${NBW_GK[k][0]}</button>`).join('')}` : ''}</div>`;
   return `<div class="nbg3" id="nbGraph">
-    <div class="nbg-h"><button class="btn sm" data-act="nbwBack">${ico('arrow-left','sm')}Back</button><h1>Graph</h1><span class="nbg-st">${npages} page${npages === 1 ? '' : 's'} · ${D.edges.length} link${D.edges.length === 1 ? '' : 's'}${D.orphans ? ` · ${D.orphans} without links` : ''}</span><span class="sp"></span>
+    <div class="nbg-h"><button class="btn sm" data-act="nbwBack">${ico('arrow-left','sm')}Back</button><h1>Graph</h1><button class="iconbtn" data-act="nbwHelp" aria-label="How links and the graph work" title="How links and the graph work">${ico('circle-help','sm')}</button><span class="nbg-st">${npages} page${npages === 1 ? '' : 's'} · ${D.edges.length} link${D.edges.length === 1 ? '' : 's'}${D.orphans ? ` · ${D.orphans} without links` : ''}</span><span class="sp"></span>
       <div class="search-in nbg-q">${ico('search','sm')}<label class="sr" for="nbgQ">Find a page</label><input id="nbgQ" class="inp" placeholder="Find a page…" value="${esc(G.q || '')}" autocomplete="off"></div>
       ${fromPage ? `<div class="seg" role="group" aria-label="What to show"><button data-act="nbwLocal" data-v="0" aria-pressed="${!G.local}">Everything</button><button data-act="nbwLocal" data-v="1" aria-pressed="${!!G.local}" title="Only what is within a few links of this page">Around “${esc((fromPage.title || 'Untitled').slice(0, 24))}”</button></div>
         ${G.local ? `<label class="sr" for="nbgDepth">Links out</label><select id="nbgDepth" class="nbsel nbg-dp">${[1, 2, 3].map(d => `<option value="${d}"${G.depth === d ? ' selected' : ''}>${d} link${d > 1 ? 's' : ''} out</option>`).join('')}</select>` : ''}` : ''}
@@ -318,7 +322,41 @@ function nbwZoomAt(f, fx = .5, fy = .5){ const Z = UI.nbgVB; if(!Z) return; cons
   const w = Math.max(Z.vb0[2] / 8, Math.min(Z.vb0[2] * 4, v[2] * f)), h = v[3] * (w / v[2]); Z.set([v[0] + (v[2] - w) * fx, v[1] + (v[3] - h) * fy, w, h]); }
 function nbwGraphOpen(id){ const w = nbwParse(id); if(!w) return; if(w.k === 'page'){ UI.nbgFocus = id; return nbOpen(w.id, {full:true}); } nbwGo(id); }
 
+/* the guide: how to link, and so how to put things on the graph */
+function nbwHelpHtml(){
+  const R = (k, what, eg) => `<tr><td><code>${k}</code></td><td>${what}</td><td class="nblh-eg">${eg}</td></tr>`;
+  const start = DB.nb.pages.find(p => p.title === 'Op Lantern — start here');
+  return dhead('Links and the graph') + `<div class="in nblh">
+    <p class="nblh-lead">Anything you link from a page becomes a dot on the graph, joined to that page. Type <kbd>[[</kbd> anywhere in a page, or press <b>[[ Link</b> in the toolbar, then pick from the list. Keep typing to narrow it; <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Enter</kbd> choose.</p>
+    <h4>Link to</h4>
+    <div class="nblh-t"><table><thead><tr><th>Type</th><th>Links</th><th>Example</th></tr></thead><tbody>
+      ${R('[[', 'a page — or a new page, made when you open it', '[[Pass-the-hash]]')}
+      ${R('[[case:', 'a case', '[[case: Lantern')}
+      ${R('[[entry:', 'a vault entry: person, account, domain…', '[[entry: svc_backup')}
+      ${R('[[ev:', 'a piece of evidence', '[[ev: 4624 logon')}
+      ${R('[[ioc:', 'an indicator, known or new', '[[ioc: 203.0.113.7')}
+      ${R('[[ip: [[domain: [[email: [[hash:', 'an indicator of that type', '[[ip: 203.0')}
+      ${R('[[note: [[rule: [[playbook:', 'a case note, a detection, a playbook', '[[rule: lsass')}
+    </tbody></table></div>
+    <h4>Shortcuts</h4>
+    <ul class="nblh-l">
+      <li><code>[[Title]]</code> typed in full links at once; <code>[[Title|other words]]</code> shows the other words.</li>
+      <li>An indicator typed after <code>[[</code> — an IP, a domain, a hash — links even if no case has it yet.</li>
+      <li>Imported or pasted Markdown with <code>[[Title]]</code> links up by itself.</li>
+      <li>The side panel lists the pages that link here, and pages that <i>mention</i> this title without a link — <b>Link</b> turns a mention into a link.</li>
+    </ul>
+    <h4>On the graph</h4>
+    <ul class="nblh-l">
+      <li>Pages are dots in their notebook's colour, sized by their number of links. Cases, entries, evidence and indicators each have a colour of their own; the legend turns them on and off.</li>
+      <li>A page linked but not made yet is a hollow dot. Pages with no links sit at the edge.</li>
+      <li>Open the graph from a page and turn on <b>Local</b> to see only what is one to three links away.</li>
+    </ul>
+    </div><footer>${start ? `<button class="btn" data-act="nbwHelpGo" data-id="${start.id}">${ico('book-open','sm')}See the worked example</button>` : ''}<span class="sp"></span><button class="btn" data-act="dclose">Close</button>${DB.nb.pages.length ? `<button class="btn primary" data-act="nbwHelpGraph">${ico('waypoints','sm')}Open the graph</button>` : ''}</footer>`;
+}
 const NBW_ACTS = {
+  nbwHelp:() => openDlg(nbwHelpHtml(), true),
+  nbwHelpGo:id => { closeDlg(); nbwGo('page:' + id); },
+  nbwHelpGraph:() => { closeDlg(); NBW_ACTS.nbwGraph(); },
   nbwGo:(id, v) => nbwGo(v),
   nbwLinkIt:id => { const p = nbPage(UI.nbPage); if(!p) return; nbCommit(); if(nbwLinkMention(id, p.id)){ mutate('linked a mention'); const side = $('nbSide'); if(side) side.innerHTML = nbSideHtml(p); toast('Linked from “' + (nbPage(id).title || 'Untitled') + '”'); } else toast('Could not find the mention to link'); },
   nbwGraph:() => { nbCommit(); nbwClose(); UI.nbgFrom = UI.nbView === 'page' ? UI.nbPage : null; UI.nbgFocus = UI.nbgFrom ? 'page:' + UI.nbgFrom : null; UI.nbView = 'graph'; if(UI.route.area !== 'notebook') return go('#/notebook'); renderMain(); },
