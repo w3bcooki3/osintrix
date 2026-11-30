@@ -220,7 +220,7 @@ test('broken versions of real log formats never break the importer', async ({ pa
     const mutate = s => { const k = Math.floor(rnd() * 10), i = Math.floor(rnd() * s.length);
       switch (k) {
         case 0: return s.slice(0, i);                                             // cut off mid-way
-        case 1: return '﻿' + s.replace(/\n/g, '\r\n');                      // BOM and Windows line ends
+        case 1: return '\ufeff' + s.replace(/\n/g, '\r\n');                      // BOM and Windows line ends
         case 2: return s.slice(0, i) + s.slice(i + 1 + Math.floor(rnd() * 20));   // bytes missing
         case 3: return s.slice(0, i) + 'x'.repeat(200000) + s.slice(i);          // one huge field
         case 4: return s.replace(/"/g, () => rnd() < .3 ? '' : '"');              // broken quoting
