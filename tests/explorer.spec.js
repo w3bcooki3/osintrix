@@ -145,3 +145,34 @@ test('Add to vault: the types scroll inside the dialog; the vault menu stays put
   expect(await page.evaluate(() => { const sc = document.querySelector('#main .scroll'); return sc.scrollTop > 0 && document.querySelector('.vcats').getBoundingClientRect().top >= sc.getBoundingClientRect().top - 1; })).toBe(true);
   noErrors(errors);
 });
+
+test('notebook graph: the Op Lantern vault sample links pages, the case and its data; groups toggle; a dot can be dragged; around one page', async ({ page }) => {
+  const errors = await open(page, '#/home');
+  await page.evaluate(() => { ensureNB(); UI.nbView = 'graph'; UI.nbgFrom = null; go('#/notebook'); });
+  await expect(page.locator('#nbgSvg')).toBeVisible();
+  expect(await page.evaluate(() => DB.nb.pages.filter(p => DB.nb.books.find(b => b.name === 'Op Lantern vault').id === nbBookOfPage(p).id).length)).toBe(18);
+  await expect(page.locator('.nbg-n[data-id^="case:"]')).not.toHaveCount(0);                // the case's own data hangs off the notes
+  await expect(page.locator('.nbg-n[data-id^="entry:"]')).not.toHaveCount(0);
+  const n0 = await page.locator('.nbg-n').count();
+  await page.locator('.nbg-lg [data-act=nbwHide]', { hasText: 'Vault entries' }).click();
+  await expect(page.locator('.nbg-n[data-id^="entry:"]')).toHaveCount(0);
+  await page.locator('.nbg-lg [data-act=nbwHide]', { hasText: 'Vault entries' }).click();
+  await expect(page.locator('.nbg-n')).toHaveCount(n0);
+  // drag a dot: it moves, the view does not pan
+  const id = await page.evaluate(() => [...document.querySelectorAll('.nbg-n.hub')].map(g => g.dataset.id).find(x => x.startsWith('page:')));
+  const g = page.locator(`.nbg-n[data-id="${id}"] circle`), b = await g.boundingBox(), vb = await page.evaluate(() => $('nbgSvg').getAttribute('viewBox')), t0 = await page.locator(`.nbg-n[data-id="${id}"]`).getAttribute('transform');
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 160, b.y + 90, { steps: 8 }); await page.mouse.up();
+  expect(await page.locator(`.nbg-n[data-id="${id}"]`).getAttribute('transform')).not.toBe(t0);
+  expect(await page.evaluate(() => $('nbgSvg').getAttribute('viewBox'))).toBe(vb);
+  // find
+  await page.fill('#nbgQ', 'server');
+  await expect(page.locator('.nbg-n.hit')).toHaveCount(2);
+  // around a page
+  await page.evaluate(() => { const p = DB.nb.pages.find(p => p.title === '2026-03-04'); nbOpen(p.id, { full: true }); });
+  await page.click('[data-act=nbwGraph]');
+  await page.click('[data-act=nbwLocal][data-v="1"]');
+  const local = await page.locator('.nbg-n').count(); expect(local).toBeLessThan(n0);
+  await page.selectOption('#nbgDepth', '1');
+  expect(await page.locator('.nbg-n').count()).toBeLessThan(local);
+  noErrors(errors);
+});
