@@ -125,3 +125,38 @@ test('links to a case and an indicator from a page open them; indicators already
   await expect(page.locator('#nbTitle')).toHaveValue('SPN roasting');
   noErrors(errors);
 });
+
+test('the toolbar [[ Link button opens the picker, ip: narrows it to IPs, and the guide explains links and opens the graph', async ({ page }) => {
+  const errors = await open(page, '#/notebook');
+  const P = await setup(page);
+  await page.evaluate(id => nbOpen(id, { full: true }), P.a);
+  await page.click('#nbEd p'); await page.keyboard.press('End');
+  await page.click('.nbtb[data-nbcmd=wiki]');
+  const pop = page.locator('#nbwPop');
+  await expect(pop).toBeVisible();
+  await page.keyboard.type('ip: 203.0.113.9');
+  await expect(pop.locator('[role=option]').first()).toContainText('203.0.113.9');
+  await expect(pop.locator('[role=option]', { hasText: 'Create page' })).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await commit(page);
+  expect(await html(page, P.a)).toContain('data-wl="ent:ipv4:203.0.113.9"');
+  // ip: does not offer a domain
+  await page.keyboard.type(' [[ip: evil.example');
+  await expect(pop.locator('[role=option]', { hasText: 'evil.example' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // the guide
+  await page.click('.nbbar [data-act=nbwHelp]');
+  const d = page.locator('#dlg');
+  await expect(d).toContainText('Links and the graph');
+  await expect(d).toContainText('[[case:');
+  await expect(d).toContainText('[[ip: [[domain:');
+  await d.locator('[data-act=nbwHelpGraph]').click();
+  await expect(page.locator('#nbgCv')).toBeVisible();
+  await page.click('.nbg-h [data-act=nbwHelp]');
+  await expect(d).toContainText('Links and the graph');
+  await page.click('#dlg [data-act=dclose]');
+  // also from the notebook home
+  await page.evaluate(() => clickAct('nbLib'));
+  await expect(page.locator('.nbl-a [data-act=nbwHelp]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
